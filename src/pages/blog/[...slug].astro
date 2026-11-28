@@ -43,12 +43,13 @@ const minutes = readingMinutes(post.body);
 >
   <main id="main" class="post">
     <article>
-      <!-- The hero: the words over the post's picture in dots, which fades
-           into a soft glow in the same colours. A cover image, if the post
-           has one, goes below. -->
+      <!-- The hero: the words over the post's picture in dots. On paper it
+           is a white window with ink dots; in ink, a dark screen where the
+           dots fade into a soft glow in the same colours. A cover image, if
+           the post has one, goes below. -->
       <header class="post-hero">
         <DotGlow id={post.id} art={art} />
-        <DotArt id={post.id} art={art} cols={72} rows={40} class="post-hero-art" animate />
+        <DotArt id={post.id} art={art} cols={72} rows={40} class="post-hero-art" animate paper />
         <div class="wrap post-hero-grid">
           <div class="post-head">
             <a class="back" href="/blog/">Blog</a>

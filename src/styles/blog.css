@@ -480,9 +480,9 @@ span.pager-step:last-child::after {
 }
 
 /* A post's hero: the words over the post's picture in dots. The picture
-   sits to the right and fades out towards the words and the text below. */
-/* A post's cover is a screen set into the page under the header: dark at
-   any hour, with the post's picture in dots behind the title. */
+   sits to the right and fades out towards the words and the text below.
+   On paper it is a window: white, with the picture in ink and a little
+   orange and no glow. In ink it is a dark screen with the post's colours. */
 .post-hero {
   --inset: 12px;
   position: relative;
@@ -491,7 +491,23 @@ span.pager-step:last-child::after {
   margin: 84px var(--inset) 56px;
   border: 1px solid var(--line);
   border-radius: 28px;
+  background: var(--window);
+  box-shadow: var(--window-shadow);
+}
+:root[data-theme="dark"] .post-hero {
   background: var(--night);
+  box-shadow: none;
+}
+.post-hero .dot-art svg.paper,
+:root:not([data-theme="dark"]) .post-hero .dot-glow,
+:root:not([data-theme="dark"]) .post-hero .dot-art[data-paper] svg:not(.paper) {
+  display: none;
+}
+:root:not([data-theme="dark"]) .post-hero .dot-art[data-paper] svg.paper {
+  display: block;
+}
+:root:not([data-theme="dark"]) .post-hero .post-hero-art {
+  opacity: 0.9;
 }
 .post-hero .wrap {
   max-width: calc(var(--wrap) + (var(--gutter) - var(--inset)) * 2 - 2px);
@@ -1093,6 +1109,9 @@ span.pager-step:last-child::after {
     width: 100%;
     height: 70%;
     opacity: 0.45;
+  }
+  :root:not([data-theme="dark"]) .post-hero .post-hero-art {
+    opacity: 0.6;
     -webkit-mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
     mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
   }

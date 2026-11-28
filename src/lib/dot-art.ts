@@ -21,6 +21,11 @@ export const palettes = {
   ash: ['#2b2826', '#6c6661', '#bfb7ad', '#fcf8f2'],
 } as const;
 export type PaletteName = keyof typeof palettes;
+
+/** The dots of a post's hero on the paper theme, light to strong: faint
+ *  and mid greys, ink, and the panda's orange for the brightest few. The
+ *  first is also the colour of the empty rings. */
+export const paperColours = ['#ebe4da', '#c9bfb3', '#3b322c', '#c2410c'] as const;
 export const paletteNames = Object.keys(palettes) as PaletteName[];
 
 export const shapes = [
@@ -638,9 +643,17 @@ export function dotFor(f: number, shades: number) {
 export const dotWidth = (level: number) => 0.2 + (level / SIZES) * 0.66;
 
 /** The still picture, at time 0, as SVG paths. */
-export function drawArt(id: string, options: ArtOptions, cols: number, rows: number): Art {
+export function drawArt(
+  id: string,
+  options: ArtOptions,
+  cols: number,
+  rows: number,
+  colourOverride?: readonly string[],
+): Art {
   const aspect = cols / rows;
-  const { colours, at } = artField(id, options, aspect, { cols, rows });
+  const field = artField(id, options, aspect, { cols, rows });
+  const { at } = field;
+  const colours = colourOverride ?? field.colours;
   const buckets = new Map<string, { color: string; width: number; d: string[] }>();
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {

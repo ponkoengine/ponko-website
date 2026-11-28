@@ -1,8 +1,9 @@
 // Brings a post's picture in dots to life: the same field as the still SVG
 // (src/lib/dot-art.ts), redrawn on a canvas with time moving. It runs only
 // while the picture is on screen and the tab is visible, and not at all for
-// anyone who asks for reduced motion; they keep the still picture.
-import { artField, dotFor, dotWidth, SIZES, type ArtOptions } from '../lib/dot-art';
+// anyone who asks for reduced motion; they keep the still picture. A
+// picture marked `data-paper` uses paperColours unless the ink theme is on.
+import { artField, dotFor, dotWidth, paperColours, SIZES, type ArtOptions } from '../lib/dot-art';
 
 /** Starts the picture moving. Returns a function that stops it again. */
 export function liveArt(root: HTMLElement): () => void {
@@ -11,7 +12,12 @@ export function liveArt(root: HTMLElement): () => void {
   const cols = Number(root.dataset.cols), rows = Number(root.dataset.rows);
   const options = JSON.parse(root.dataset.art ?? '{}') as ArtOptions;
   const aspect = cols / rows;
-  const { colours, at } = artField(root.dataset.id ?? '', options, aspect, { cols, rows });
+  const field = artField(root.dataset.id ?? '', options, aspect, { cols, rows });
+  const { at } = field;
+  const html = document.documentElement;
+  const pick = (): readonly string[] =>
+    'paper' in root.dataset && html.dataset.theme !== 'dark' ? paperColours : field.colours;
+  let colours = pick();
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -109,6 +115,13 @@ export function liveArt(root: HTMLElement): () => void {
     draw(((performance.now() - start) / 1000) * PACE);
   });
   sized.observe(root);
+  // The header's button switches the theme by setting data-theme.
+  const themed = new MutationObserver(() => {
+    colours = pick();
+    resize();
+    draw(((performance.now() - start) / 1000) * PACE);
+  });
+  themed.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   const seen = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     run();
@@ -117,6 +130,7 @@ export function liveArt(root: HTMLElement): () => void {
   document.addEventListener('visibilitychange', run);
   return () => {
     sized.disconnect();
+    themed.disconnect();
     seen.disconnect();
     document.removeEventListener('visibilitychange', run);
     cancelAnimationFrame(frame);

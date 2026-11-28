@@ -59,7 +59,8 @@ under `/guide/` is the engine's mdBook, built from the engine's `main`.
   `light-dark(paper, ink)`. Use the variables, never a fixed colour, so both
   themes keep working.
 - Dot pictures and anything a game draws are "screens": they stay dark in
-  both themes. Add a new one to the "Screens" rule in `global.css`. Code,
+  both themes. The one exception is a post's hero: on paper it is a white
+  window with ink and orange dots and no glow (`DotArt paper`). Add a new one to the "Screens" rule in `global.css`. Code,
   terminals and number boards are "windows": `var(--window)` with
   `var(--window-shadow)`, white on paper. No coloured glows.
 - Two fonts, Jost and JetBrains Mono, served from the site. Do not add a font
