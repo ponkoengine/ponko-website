@@ -343,7 +343,7 @@ around it:
 ### Stats
 
 Numbers on the dot-matrix boards from the home page. Each value is up to six
-characters from `0-9 , . M B` and space.
+characters from `0-9 , . % M B` and space.
 
 ```mdx
 <Stats>
