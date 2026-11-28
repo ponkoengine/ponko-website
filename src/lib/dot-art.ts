@@ -21,6 +21,34 @@ export const palettes = {
   ash: ['#2b2826', '#6c6661', '#bfb7ad', '#fcf8f2'],
 } as const;
 export type PaletteName = keyof typeof palettes;
+
+/** Each palette for a white page, faint to strong. On ink a picture is
+ *  brightest at its heart; on white, strongest means darkest, so these run
+ *  the other way: the palette's light colours sit at the faint edges and
+ *  its deep ones at the heart. Picked by eye in the dot lab. */
+export const paperPalettes: Record<PaletteName, readonly [string, string, string, string]> = {
+  ember: ['#fbd5bd', '#f39a6b', '#e2582a', '#bf3d0e'],
+  amber: ['#f8deb0', '#ebb24f', '#c98516', '#a8690c'],
+  rose: ['#f9cfda', '#f08aa4', '#d64a73', '#b32d58'],
+  sage: ['#d9e8c4', '#a6c97c', '#6e9a45', '#4f7a2e'],
+  dusk: ['#ddd7fa', '#aa9ef0', '#6f5fd6', '#5040b8'],
+  sea: ['#c8efe9', '#7fd3c8', '#2fa39e', '#1d7f84'],
+  lava: ['#ffe08a', '#ffa13d', '#ec4e1c', '#bf2a16'],
+  synth: ['#ffd99a', '#ff7f9e', '#d63a8e', '#8a2aa0'],
+  sunset: ['#ffe2a8', '#f7a03c', '#d8494f', '#8f2f6f'],
+  boreal: ['#cff5d3', '#5fdba3', '#1f9ba3', '#1b5a8c'],
+  ice: ['#d6ebfb', '#93c8f2', '#4f8ed0', '#2f63a8'],
+  neon: ['#c4f4ff', '#3ad7f5', '#3a6bff', '#2f2fd6'],
+  acid: ['#e8f9a8', '#b9e83a', '#6fa514', '#4f8a10'],
+  ash: ['#e6e1da', '#bdb5ab', '#837b73', '#57514c'],
+};
+export const paperColours = (palette: PaletteName): readonly string[] => paperPalettes[palette];
+/** The empty rings behind a paper picture: its faintest colour, fainter. */
+export function paperRing(palette: PaletteName) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(paperPalettes[palette][0].slice(i, i + 2), 16));
+  const toward = (v: number) => Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, '0');
+  return `#${toward(r)}${toward(g)}${toward(b)}`;
+}
 export const paletteNames = Object.keys(palettes) as PaletteName[];
 
 export const shapes = [
@@ -638,9 +666,18 @@ export function dotFor(f: number, shades: number) {
 export const dotWidth = (level: number) => 0.2 + (level / SIZES) * 0.66;
 
 /** The still picture, at time 0, as SVG paths. */
-export function drawArt(id: string, options: ArtOptions, cols: number, rows: number): Art {
+export function drawArt(
+  id: string,
+  options: ArtOptions,
+  cols: number,
+  rows: number,
+  colourOverride?: readonly string[],
+  ringOverride?: string,
+): Art {
   const aspect = cols / rows;
-  const { colours, at } = artField(id, options, aspect, { cols, rows });
+  const field = artField(id, options, aspect, { cols, rows });
+  const { at } = field;
+  const colours = colourOverride ?? field.colours;
   const buckets = new Map<string, { color: string; width: number; d: string[] }>();
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
@@ -658,7 +695,7 @@ export function drawArt(id: string, options: ArtOptions, cols: number, rows: num
     groups: [...buckets.values()]
       .sort((a, b) => a.width - b.width)
       .map((b) => ({ color: b.color, width: Number(b.width.toFixed(3)), d: b.d.join('') })),
-    ring: colours[0],
+    ring: ringOverride ?? colours[0],
   };
 }
 
