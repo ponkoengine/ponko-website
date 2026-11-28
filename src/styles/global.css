@@ -100,6 +100,13 @@ pre {
   color-scheme: dark;
   color: var(--text);
 }
+/* A post's picture in dots (no cover photo) is a white window on paper,
+   drawn in the paper version of its palette (DotArt paper). */
+:root:not([data-theme="dark"]) :is(.lead-art, .news-art).dots {
+  color-scheme: light;
+  background: var(--window);
+  box-shadow: var(--window-shadow);
+}
 .wrap {
   width: 100%;
   max-width: calc(var(--wrap) + var(--gutter) * 2);

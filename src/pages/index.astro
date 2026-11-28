@@ -415,10 +415,10 @@ const crabRects = crab
             {posts.map((p) => (
               <li>
                 <a href={postHref(p)}>
-                  <span class="news-art">
+                  <span class:list={['news-art', { dots: !p.data.cover }]}>
                     {p.data.cover
                       ? <Image src={p.data.cover} alt="" widths={[400, 800]} sizes="(max-width: 900px) 100vw, 380px" />
-                      : <DotArt id={p.id} art={p.data.art as ArtOptions} cols={40} rows={22} animate />}
+                      : <DotArt id={p.id} art={p.data.art as ArtOptions} cols={40} rows={22} animate paper />}
                   </span>
                   <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time>
                   <b>{p.data.title}</b>
