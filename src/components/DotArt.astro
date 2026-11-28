@@ -3,7 +3,7 @@
 // always gets the same picture; see src/lib/dot-art.ts. With `animate`, it
 // moves (src/scripts/dot-art-live.ts); the still picture stays underneath
 // for anyone who asks for reduced motion. With `paper`, the paper theme gets
-// its own dots (ink and a little orange, see paperColours) and the ink theme
+// the post's palette made fit for white (see paperColours) and the ink theme
 // keeps the post's palette.
 import { artSvg, drawArt, paperColours, resolveArt, type ArtOptions } from '../lib/dot-art';
 
@@ -19,8 +19,8 @@ interface Props {
 const { id, art = {}, cols = 40, rows = 25, class: className, animate = false, paper = false } = Astro.props;
 const picture = drawArt(id, art, cols, rows);
 const pattern = `rings-${id.replace(/[^a-z0-9]/gi, '')}-${cols}x${rows}`;
-const paperPicture = paper ? drawArt(id, art, cols, rows, paperColours) : null;
 const { seed, palette, shape } = resolveArt(id, art);
+const paperPicture = paper ? drawArt(id, art, cols, rows, paperColours(palette)) : null;
 ---
 <span
   class:list={['dot-art', className]}

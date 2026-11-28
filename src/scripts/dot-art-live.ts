@@ -15,8 +15,8 @@ export function liveArt(root: HTMLElement): () => void {
   const field = artField(root.dataset.id ?? '', options, aspect, { cols, rows });
   const { at } = field;
   const html = document.documentElement;
-  const pick = (): readonly string[] =>
-    'paper' in root.dataset && html.dataset.theme !== 'dark' ? paperColours : field.colours;
+  const paper = 'paper' in root.dataset && options.palette ? paperColours(options.palette) : null;
+  const pick = (): readonly string[] => (paper && html.dataset.theme !== 'dark' ? paper : field.colours);
   let colours = pick();
 
   const canvas = document.createElement('canvas');

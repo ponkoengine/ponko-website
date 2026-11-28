@@ -22,10 +22,53 @@ export const palettes = {
 } as const;
 export type PaletteName = keyof typeof palettes;
 
-/** The dots of a post's hero on the paper theme, light to strong: faint
- *  and mid greys, ink, and the panda's orange for the brightest few. The
- *  first is also the colour of the empty rings. */
-export const paperColours = ['#ebe4da', '#c9bfb3', '#3b322c', '#c2410c'] as const;
+/** The post's own palette for a white page. The ramp keeps its hues, but
+ *  on white the faintest dots are a pale tint and no dot is lighter than
+ *  white can show: any colour too light for white is made darker at the
+ *  same hue. The first is also the colour of the empty rings. */
+export function paperColours(palette: PaletteName): string[] {
+  const [, mid, bright, light] = palettes[palette];
+  return [mix(mid, '#ffffff', 0.72), deepen(mid), deepen(bright), deepen(light)];
+}
+
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+/** `a` moved towards `b` by `t` (0 to 1). */
+function mix(a: string, b: string, t: number) {
+  const ca = channels(a), cb = channels(b);
+  return toHex(ca.map((v, i) => v + (cb[i] - v) * t));
+}
+/** Relative luminance, as in WCAG. */
+function luminance(hex: string) {
+  const [r, g, b] = channels(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** The colour, darkened at the same hue and saturation until it stands out
+ *  on white (a contrast of at least 2.6). */
+function deepen(hex: string) {
+  const [r, g, b] = channels(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let l = (max + min) / 2;
+  const d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const fromHsl = (l: number) => {
+    const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return toHex([r1 + m, g1 + m, b1 + m].map((v) => v * 255));
+  };
+  let out = hex;
+  while (luminance(out) > 1.05 / 2.6 - 0.05 && l > 0.05) {
+    l -= 0.01;
+    out = fromHsl(l);
+  }
+  return out;
+}
 export const paletteNames = Object.keys(palettes) as PaletteName[];
 
 export const shapes = [

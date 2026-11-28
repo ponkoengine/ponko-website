@@ -21,7 +21,7 @@ const id = slugify(start.title);
   <main id="main" class="post lab" data-lab data-title={start.title} data-lede={start.lede}>
     <header class="post-hero lab-hero">
       <DotGlow id={id} art={art} />
-      <DotArt id={id} art={art} cols={72} rows={40} class="post-hero-art" />
+      <DotArt id={id} art={art} cols={72} rows={40} class="post-hero-art" paper />
       <div class="wrap post-hero-grid">
         <div class="post-head">
           <a class="back" href="/blog/">Blog</a>
@@ -42,6 +42,12 @@ const id = slugify(start.title);
       </div>
 
       <div class="lab-col">
+        <h2 id="lab-theme-label">Theme</h2>
+        <div class="lab-row lab-themes" role="group" aria-labelledby="lab-theme-label">
+          <button type="button" class="pill small ghost" data-lab-theme="paper" aria-pressed="true">Paper</button>
+          <button type="button" class="pill small ghost" data-lab-theme="ink" aria-pressed="false">Ink</button>
+        </div>
+
         <h2 id="lab-palette-label">Palette</h2>
         <div class="lab-palettes" role="group" aria-labelledby="lab-palette-label" data-lab-palettes></div>
 
@@ -148,7 +154,14 @@ const id = slugify(start.title);
     position: relative;
     display: block;
     aspect-ratio: 8 / 5;
+    background: var(--window);
+  }
+  :root[data-theme='dark'] .lab-thumb {
     background: var(--night);
+  }
+  .lab-themes .pill[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--ink);
   }
   .lab-thumb .dot-art {
     position: absolute;

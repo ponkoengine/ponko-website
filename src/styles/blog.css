@@ -481,8 +481,8 @@ span.pager-step:last-child::after {
 
 /* A post's hero: the words over the post's picture in dots. The picture
    sits to the right and fades out towards the words and the text below.
-   On paper it is a window: white, with the picture in ink and a little
-   orange and no glow. In ink it is a dark screen with the post's colours. */
+   On paper it is a window: white, with the picture in the post's colours
+   made fit for white, and no glow. In ink it is a dark screen with the post's colours. */
 .post-hero {
   --inset: 12px;
   position: relative;
@@ -498,12 +498,15 @@ span.pager-step:last-child::after {
   background: var(--night);
   box-shadow: none;
 }
-.post-hero .dot-art svg.paper,
-:root:not([data-theme="dark"]) .post-hero .dot-glow,
-:root:not([data-theme="dark"]) .post-hero .dot-art[data-paper] svg:not(.paper) {
+:root:not([data-theme="dark"]) .post-hero .dot-glow {
   display: none;
 }
-:root:not([data-theme="dark"]) .post-hero .dot-art[data-paper] svg.paper {
+/* A picture with a paper version (DotArt paper) shows it on paper. */
+.dot-art svg.paper,
+:root:not([data-theme="dark"]) .dot-art[data-paper] svg:not(.paper) {
+  display: none;
+}
+:root:not([data-theme="dark"]) .dot-art[data-paper] svg.paper {
   display: block;
 }
 :root:not([data-theme="dark"]) .post-hero .post-hero-art {

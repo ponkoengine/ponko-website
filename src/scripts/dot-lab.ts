@@ -2,9 +2,11 @@
 // and the hero above redraws as the post would look; every choice also
 // redraws the small pictures, so each shows itself with the rest of what's
 // picked. Each small picture moves while it's hovered or focused. The
-// choices live in the address, so a picture can be shared.
+// choices live in the address, so a picture can be shared. The Paper and
+// Ink buttons switch the site's theme, so every picture shows how it looks
+// in that theme.
 import {
-  artSvg, drawArt, glowOf, paletteNames, palettes, resolveArt, shapes,
+  artSvg, drawArt, glowOf, paletteNames, palettes, paperColours, resolveArt, shapes,
   type ArtOptions, type PaletteName, type Shape,
 } from '../lib/dot-art';
 import { liveArt } from './dot-art-live';
@@ -33,9 +35,15 @@ function artElement(id: string, art: ArtOptions, size: { cols: number; rows: num
   el.dataset.art = JSON.stringify(resolveArt(id, art));
   el.dataset.cols = String(size.cols);
   el.dataset.rows = String(size.rows);
-  el.innerHTML = artSvg(drawArt(id, art, size.cols, size.rows), `lab-rings-${++patterns}`);
+  el.dataset.paper = '';
+  const { palette } = resolveArt(id, art);
+  el.innerHTML =
+    artSvg(drawArt(id, art, size.cols, size.rows), `lab-rings-${++patterns}`) +
+    artSvg(drawArt(id, art, size.cols, size.rows, paperColours(palette)), `lab-rings-${++patterns}`).replace('<svg ', '<svg class="paper" ');
   return el;
 }
+
+const isInk = () => document.documentElement.dataset.theme === 'dark';
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 const word = () => Array.from({ length: 3 }, () => pick(SYLLABLES)).join('');
@@ -111,6 +119,19 @@ export function dotLab(root: HTMLElement) {
     paletteButtons.set(palette, button);
   }
 
+  // Paper or ink: the header's theme button does the switching, so the
+  // choice is the same one the rest of the site uses.
+  const themeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-lab-theme]')];
+  for (const button of themeButtons) {
+    button.addEventListener('click', () => {
+      if ((button.dataset.labTheme === 'ink') !== isInk()) document.querySelector<HTMLButtonElement>('#theme-button')?.click();
+    });
+  }
+  new MutationObserver(() => {
+    drawWords();
+    drawThumbs();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   let stopHero: (() => void) | null = null;
   function drawHero() {
     const id = address();
@@ -136,7 +157,7 @@ export function dotLab(root: HTMLElement) {
     for (const [palette, button] of paletteButtons) {
       const shown = resolveArt(id, options({ palette })).palette;
       button.querySelector('.lab-swatch')!.innerHTML =
-        palettes[shown].map((c) => `<i style="background:${c}"></i>`).join('') +
+        (isInk() ? palettes[shown] : paperColours(shown)).map((c) => `<i style="background:${c}"></i>`).join('') +
         (palette ? '' : `<i class="lab-auto">${shown}</i>`);
     }
   }
@@ -150,6 +171,7 @@ export function dotLab(root: HTMLElement) {
     $('[data-lab-address]').textContent = `/blog/${id}/`;
     for (const [s, { button }] of shapeButtons) button.setAttribute('aria-pressed', String(s === state.shape));
     for (const [p, button] of paletteButtons) button.setAttribute('aria-pressed', String(p === state.palette));
+    for (const button of themeButtons) button.setAttribute('aria-pressed', String((button.dataset.labTheme === 'ink') === isInk()));
 
     const parts = [
       state.palette && `palette: ${state.palette}`,
