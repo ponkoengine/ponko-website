@@ -56,10 +56,10 @@ const visible = (post: Post) => onPage.has(post);
         Showing <b>{shown}</b> of {posts.length} posts.
       </p>
       <a class="lead-post" href={postHref(lead)} data-tags={slugsOf(lead)} hidden={!visible(lead)} style="view-transition-name: post-lead">
-        <span class="lead-art">
+        <span class:list={['lead-art', { dots: !lead.data.cover }]}>
           {lead.data.cover
             ? <Image src={lead.data.cover} alt="" widths={[640, 1040]} sizes="(max-width: 900px) 100vw, 640px" />
-            : <DotArt id={lead.id} art={lead.data.art as ArtOptions} cols={44} rows={26} animate />}
+            : <DotArt id={lead.id} art={lead.data.art as ArtOptions} cols={44} rows={26} animate paper />}
         </span>
         <span class="lead-text">
           <span class="lead-kicker">Latest</span>
