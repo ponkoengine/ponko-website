@@ -438,7 +438,7 @@ span.pager-step:last-child::after {
 
 /* The glow behind the top of a post and of the blog: two soft blobs in
    the post's colours, seen only through a screen of dots, fading out
-   downwards. They drift slowly. Ink only: paper has no glows. */
+   downwards. They drift slowly. */
 .dot-glow {
   position: absolute;
   inset: 0 0 auto;
@@ -498,7 +498,7 @@ span.pager-step:last-child::after {
   background: var(--night);
   box-shadow: none;
 }
-:root:not([data-theme="dark"]) .dot-glow {
+:root:not([data-theme="dark"]) .post-hero .dot-glow {
   display: none;
 }
 /* A picture with a paper version (DotArt paper) shows it on paper. */
