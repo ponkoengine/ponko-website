@@ -3,7 +3,7 @@
 // while the picture is on screen and the tab is visible, and not at all for
 // anyone who asks for reduced motion; they keep the still picture. A
 // picture marked `data-paper` uses paperColours unless the ink theme is on.
-import { artField, dotFor, dotWidth, paperColours, SIZES, type ArtOptions } from '../lib/dot-art';
+import { artField, dotFor, dotWidth, paperColours, paperRing, SIZES, type ArtOptions } from '../lib/dot-art';
 
 /** Starts the picture moving. Returns a function that stops it again. */
 export function liveArt(root: HTMLElement): () => void {
@@ -16,8 +16,10 @@ export function liveArt(root: HTMLElement): () => void {
   const { at } = field;
   const html = document.documentElement;
   const paper = 'paper' in root.dataset && options.palette ? paperColours(options.palette) : null;
-  const pick = (): readonly string[] => (paper && html.dataset.theme !== 'dark' ? paper : field.colours);
+  const onPaper = () => !!paper && html.dataset.theme !== 'dark';
+  const pick = (): readonly string[] => (onPaper() ? paper! : field.colours);
   let colours = pick();
+  const ring = () => (onPaper() ? paperRing(options.palette!) : colours[0]);
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -50,7 +52,7 @@ export function liveArt(root: HTMLElement): () => void {
     rings.height = canvas.height;
     const r = rings.getContext('2d')!;
     r.setTransform(dpr, 0, 0, dpr, 0, 0);
-    r.strokeStyle = colours[0];
+    r.strokeStyle = ring();
     r.lineWidth = cell * 0.06;
     r.beginPath();
     for (let j = 0; j < rows; j++) {

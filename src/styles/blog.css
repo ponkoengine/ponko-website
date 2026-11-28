@@ -481,8 +481,8 @@ span.pager-step:last-child::after {
 
 /* A post's hero: the words over the post's picture in dots. The picture
    sits to the right and fades out towards the words and the text below.
-   On paper it is a window: white, with the picture in the post's colours
-   made fit for white, and no glow. In ink it is a dark screen with the post's colours. */
+   On paper it is a window: white, with the picture in the paper version of
+   the post's palette, and no glow. In ink it is a dark screen with the post's colours. */
 .post-hero {
   --inset: 12px;
   position: relative;

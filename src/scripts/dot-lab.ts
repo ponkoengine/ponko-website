@@ -6,7 +6,7 @@
 // Ink buttons switch the site's theme, so every picture shows how it looks
 // in that theme.
 import {
-  artSvg, drawArt, glowOf, paletteNames, palettes, paperColours, resolveArt, shapes,
+  artSvg, drawArt, glowOf, paletteNames, palettes, paperColours, paperRing, resolveArt, shapes,
   type ArtOptions, type PaletteName, type Shape,
 } from '../lib/dot-art';
 import { liveArt } from './dot-art-live';
@@ -39,7 +39,7 @@ function artElement(id: string, art: ArtOptions, size: { cols: number; rows: num
   const { palette } = resolveArt(id, art);
   el.innerHTML =
     artSvg(drawArt(id, art, size.cols, size.rows), `lab-rings-${++patterns}`) +
-    artSvg(drawArt(id, art, size.cols, size.rows, paperColours(palette)), `lab-rings-${++patterns}`).replace('<svg ', '<svg class="paper" ');
+    artSvg(drawArt(id, art, size.cols, size.rows, paperColours(palette), paperRing(palette)), `lab-rings-${++patterns}`).replace('<svg ', '<svg class="paper" ');
   return el;
 }
 

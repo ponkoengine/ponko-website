@@ -22,52 +22,32 @@ export const palettes = {
 } as const;
 export type PaletteName = keyof typeof palettes;
 
-/** The post's own palette for a white page. The ramp keeps its hues, but
- *  on white the faintest dots are a pale tint and no dot is lighter than
- *  white can show: any colour too light for white is made darker at the
- *  same hue. The first is also the colour of the empty rings. */
-export function paperColours(palette: PaletteName): string[] {
-  const [, mid, bright, light] = palettes[palette];
-  return [mix(mid, '#ffffff', 0.72), deepen(mid), deepen(bright), deepen(light)];
-}
-
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const toHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-/** `a` moved towards `b` by `t` (0 to 1). */
-function mix(a: string, b: string, t: number) {
-  const ca = channels(a), cb = channels(b);
-  return toHex(ca.map((v, i) => v + (cb[i] - v) * t));
-}
-/** Relative luminance, as in WCAG. */
-function luminance(hex: string) {
-  const [r, g, b] = channels(hex).map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-/** The colour, darkened at the same hue and saturation until it stands out
- *  on white (a contrast of at least 2.6). */
-function deepen(hex: string) {
-  const [r, g, b] = channels(hex).map((v) => v / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let l = (max + min) / 2;
-  const d = max - min;
-  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = (h * 60 + 360) % 360;
-  const fromHsl = (l: number) => {
-    const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
-    const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-    return toHex([r1 + m, g1 + m, b1 + m].map((v) => v * 255));
-  };
-  let out = hex;
-  while (luminance(out) > 1.05 / 2.6 - 0.05 && l > 0.05) {
-    l -= 0.01;
-    out = fromHsl(l);
-  }
-  return out;
+/** Each palette for a white page, faint to strong. On ink a picture is
+ *  brightest at its heart; on white, strongest means darkest, so these run
+ *  the other way: the palette's light colours sit at the faint edges and
+ *  its deep ones at the heart. Picked by eye in the dot lab. */
+export const paperPalettes: Record<PaletteName, readonly [string, string, string, string]> = {
+  ember: ['#fbd5bd', '#f39a6b', '#e2582a', '#bf3d0e'],
+  amber: ['#f8deb0', '#ebb24f', '#c98516', '#a8690c'],
+  rose: ['#f9cfda', '#f08aa4', '#d64a73', '#b32d58'],
+  sage: ['#d9e8c4', '#a6c97c', '#6e9a45', '#4f7a2e'],
+  dusk: ['#ddd7fa', '#aa9ef0', '#6f5fd6', '#5040b8'],
+  sea: ['#c8efe9', '#7fd3c8', '#2fa39e', '#1d7f84'],
+  lava: ['#ffe08a', '#ffa13d', '#ec4e1c', '#bf2a16'],
+  synth: ['#ffd99a', '#ff7f9e', '#d63a8e', '#8a2aa0'],
+  sunset: ['#ffe2a8', '#f7a03c', '#d8494f', '#8f2f6f'],
+  boreal: ['#cff5d3', '#5fdba3', '#1f9ba3', '#1b5a8c'],
+  ice: ['#d6ebfb', '#93c8f2', '#4f8ed0', '#2f63a8'],
+  neon: ['#c4f4ff', '#3ad7f5', '#3a6bff', '#2f2fd6'],
+  acid: ['#e8f9a8', '#b9e83a', '#6fa514', '#4f8a10'],
+  ash: ['#e6e1da', '#bdb5ab', '#837b73', '#57514c'],
+};
+export const paperColours = (palette: PaletteName): readonly string[] => paperPalettes[palette];
+/** The empty rings behind a paper picture: its faintest colour, fainter. */
+export function paperRing(palette: PaletteName) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(paperPalettes[palette][0].slice(i, i + 2), 16));
+  const toward = (v: number) => Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, '0');
+  return `#${toward(r)}${toward(g)}${toward(b)}`;
 }
 export const paletteNames = Object.keys(palettes) as PaletteName[];
 
@@ -692,6 +672,7 @@ export function drawArt(
   cols: number,
   rows: number,
   colourOverride?: readonly string[],
+  ringOverride?: string,
 ): Art {
   const aspect = cols / rows;
   const field = artField(id, options, aspect, { cols, rows });
@@ -714,7 +695,7 @@ export function drawArt(
     groups: [...buckets.values()]
       .sort((a, b) => a.width - b.width)
       .map((b) => ({ color: b.color, width: Number(b.width.toFixed(3)), d: b.d.join('') })),
-    ring: colours[0],
+    ring: ringOverride ?? colours[0],
   };
 }
 
