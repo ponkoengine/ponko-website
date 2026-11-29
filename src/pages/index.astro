@@ -66,38 +66,37 @@ int main() {
         .run([&](ponko::ctx& ctx) { crab = ctx.load_texture("crab.png"); });
 }`;
 
-// What comes with the crate, in pictures. Each level is the one the guide
-// gives the feature (see the maturity page).
+// What comes with the crate, in pictures.
 const tiles = [
-  { name: '2D', level: 'proven', image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
+  { name: '2D', image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
     alt: 'A platformer level drawn with tiles, sprites, lights and text',
     text: 'Sprites, sprite sheets, Tiled tilemaps, text, particles and a camera.' },
-  { name: '3D', level: 'tested', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
+  { name: '3D', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
     alt: 'A dark floor of small cubes lit by dozens of coloured point lights',
     text: 'PBR meshes, glTF, skeletal animation, shadows, terrain and water, on wgpu.' },
-  { name: 'Your own shaders', level: 'tested', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
+  { name: 'Your own shaders', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
     alt: 'A pond with waves, a field of grass blades and a checkered ball, each drawn by its own shader',
     text: 'A material is a WGSL file you can open and change.' },
-  { name: 'Many entities', level: 'proven', image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
+  { name: 'Many entities', image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
     alt: 'Two armies of ten thousand units each, red and blue, meeting in two long fronts between rocks and mud',
     text: 'An archetype ECS with queries that can run across all cores. Here two armies of 10,000 units fight.' },
-  { name: 'Pathfinding', level: 'tested', image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
+  { name: 'Pathfinding', image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
     alt: 'Twenty thousand agents streaming along shared paths around obstacles toward one goal',
     text: 'Flow fields move crowds with one field for everyone. Here 20,000 agents share one.' },
-  { name: 'An inspector', level: 'tested', image: inspector, href: '/guide/inspector.html', link: 'The inspector',
+  { name: 'An inspector', image: inspector, href: '/guide/inspector.html', link: 'The inspector',
     alt: 'A running game with a panel beside it listing entities, their components and the time each system takes',
     text: 'A panel in the running game: entities, components and the time each system takes.' },
 ];
-const more: [string, string, string, string][] = [
-  ['Physics', 'proven in 2D, tested in 3D', 'Rapier bodies, joints, characters and vehicles.', '/guide/physics.html'],
-  ['UI', 'proven', 'Retained widgets, layout, animation and screen-reader records.', '/guide/ui.html'],
-  ['Sound', 'tested', 'Music, effects and 3D positioning.', '/guide/audio.html'],
-  ['Multiplayer', 'tested', 'Lockstep, rollback, replication and dedicated servers.', '/guide/multiplayer.html'],
-  ['Scenes and saves', 'proven', 'Scenes, prefabs, save slots and settings.', '/guide/storage.html'],
-  ['Runs without a window', 'proven', 'The same game at a fixed tick, for tests and servers.', '/guide/headless.html'],
-  ['The web', 'tested', 'WebGPU and WebGL2 builds from the same code.', '/guide/web.html'],
-  ['C and C++', 'tested', 'A C API and a C++17 wrapper over the same engine.', '/guide/c-cpp.html'],
-  ['Tools for coding agents', 'tested', 'An MCP server that starts, steps and inspects a game.', '/guide/agents.html'],
+const more: [string, string, string][] = [
+  ['Physics', 'Rapier bodies, joints, characters and vehicles.', '/guide/physics.html'],
+  ['UI', 'Retained widgets, layout, animation and screen-reader records.', '/guide/ui.html'],
+  ['Sound', 'Music, effects and 3D positioning.', '/guide/audio.html'],
+  ['Multiplayer', 'Lockstep, rollback, replication and dedicated servers.', '/guide/multiplayer.html'],
+  ['Scenes and saves', 'Scenes, prefabs, save slots and settings.', '/guide/storage.html'],
+  ['Runs without a window', 'The same game at a fixed tick, for tests and servers.', '/guide/headless.html'],
+  ['The web', 'WebGPU and WebGL2 builds from the same code.', '/guide/web.html'],
+  ['C and C++', 'A C API and a C++17 wrapper over the same engine.', '/guide/c-cpp.html'],
+  ['Tools for coding agents', 'An MCP server that starts, steps and inspects a game.', '/guide/agents.html'],
 ];
 
 // Measured against Bevy 0.20.1. Every number is from the guide's benchmark
@@ -269,7 +268,7 @@ const crabRects = crab
           <div class="row">
             <h2 id="features-title">One crate, and what is in it.</h2>
             <div class="body">
-              <p><code>cargo add ponko</code> brings all of this, and Cargo features switch off what a game leaves out. Each part carries a level: <a href="/guide/maturity.html">what the levels mean</a>.</p>
+              <p><code>cargo add ponko</code> brings all of this, and Cargo features switch off what a game leaves out.</p>
             </div>
           </div>
           <ul class="tiles">
@@ -277,7 +276,7 @@ const crabRects = crab
               <li>
                 <a href={t.href}>
                   <Image src={t.image} alt={t.alt} widths={[480, 800]} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 400px" loading="lazy" />
-                  <h3>{t.name}<span class="level">{t.level}</span></h3>
+                  <h3>{t.name}</h3>
                   <p>{t.text}</p>
                   <span class="arrow">{t.link}</span>
                 </a>
@@ -285,8 +284,8 @@ const crabRects = crab
             ))}
           </ul>
           <ul class="more">
-            {more.map(([name, level, text, href]) => (
-              <li><a href={href} title={text}><b>{name}</b><span class="level">{level}</span></a></li>
+            {more.map(([name, text, href]) => (
+              <li><a href={href} title={text}><b>{name}</b></a></li>
             ))}
           </ul>
         </div>

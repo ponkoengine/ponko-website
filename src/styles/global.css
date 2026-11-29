@@ -657,6 +657,11 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 }
 .demo-stage {
   position: relative;
+  /* Safari sizes a grid item with an aspect ratio from its stretched height
+     (or from nothing, on phones): give it the column's width and let the
+     ratio set its height. */
+  width: 100%;
+  align-self: start;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 14px;
@@ -2073,6 +2078,18 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 @media (max-width: 700px) {
   .pick {
     padding: 22px 20px 26px;
+  }
+  .run {
+    gap: 10px;
+    background: rgb(10 8 7 / 0.15);
+  }
+  .run .pill {
+    height: 46px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+  .run-note {
+    font-size: 12px;
   }
   .pick ul {
     grid-template-columns: minmax(0, 1fr);

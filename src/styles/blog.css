@@ -481,22 +481,22 @@ span.pager-step:last-child::after {
 
 /* A post's hero: the words over the post's picture in dots. The picture
    sits to the right and fades out towards the words and the text below.
-   On paper it is a window: white, with the picture in the paper version of
-   the post's palette, and no glow. In ink it is a dark screen with the post's colours. */
+   On paper it has no frame: the picture, in the paper version of the
+   post's palette, is printed straight on the page and fades into it, with
+   no glow. In ink it is a dark screen with the post's colours. */
 .post-hero {
   --inset: 12px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin: 84px var(--inset) 56px;
-  border: 1px solid var(--line);
+  margin: 84px var(--inset) 24px;
+  border: 1px solid transparent;
   border-radius: 28px;
-  background: var(--window);
-  box-shadow: var(--window-shadow);
 }
 :root[data-theme="dark"] .post-hero {
+  margin-bottom: 56px;
+  border-color: var(--line);
   background: var(--night);
-  box-shadow: none;
 }
 :root:not([data-theme="dark"]) .post-hero .dot-glow {
   display: none;
@@ -540,6 +540,9 @@ span.pager-step:last-child::after {
 .post-hero .post-hero-grid {
   padding-top: 84px;
   padding-bottom: 120px;
+}
+:root:not([data-theme="dark"]) .post-hero .post-hero-grid {
+  padding-bottom: 64px;
 }
 .post-head {
   max-width: var(--measure);
@@ -1103,6 +1106,12 @@ span.pager-step:last-child::after {
     margin-top: 76px;
     margin-bottom: 36px;
     border-radius: 20px;
+  }
+  :root:not([data-theme="dark"]) .post-hero {
+    margin-bottom: 8px;
+  }
+  :root:not([data-theme="dark"]) .post-hero .post-hero-grid {
+    padding-bottom: 40px;
   }
   .post-hero .post-hero-grid {
     padding-top: 48px;
