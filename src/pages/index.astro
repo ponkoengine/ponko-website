@@ -99,95 +99,6 @@ const more: [string, string, string][] = [
   ['Tools for coding agents', 'An MCP server that starts, steps and inspects a game.', '/guide/agents.html'],
 ];
 
-// A small picture in dots for each of the rest, drawn on a 7 × 7 grid.
-const moreIcons: Record<string, string[]> = {
-  'Physics': [
-    '..XXX..',
-    '.XXXXX.',
-    '.XXXXX.',
-    '..XXX..',
-    '.......',
-    '.......',
-    'XXXXXXX'
-  ],
-  'UI': [
-    'XXXXXXX',
-    'X.....X',
-    'XXXXXXX',
-    'X.....X',
-    'X.XXX.X',
-    'X.....X',
-    'XXXXXXX'
-  ],
-  'Sound': [
-    '...X...',
-    '..XX.X.',
-    'XXXX..X',
-    'XXXX..X',
-    'XXXX..X',
-    '..XX.X.',
-    '...X...'
-  ],
-  'Multiplayer': [
-    'XX...XX',
-    'XX...XX',
-    '..X.X..',
-    '...X...',
-    '..X.X..',
-    'XX...XX',
-    'XX...XX'
-  ],
-  'Scenes and saves': [
-    'XXXXXX.',
-    'X.XX.XX',
-    'X.XX..X',
-    'X.....X',
-    'X.XXX.X',
-    'X.XXX.X',
-    'XXXXXXX'
-  ],
-  'Runs without a window': [
-    '.......',
-    'X......',
-    '.X.....',
-    '..X....',
-    '.X.....',
-    'X...XXX',
-    '.......'
-  ],
-  'The web': [
-    '..XXX..',
-    '.X.X.X.',
-    'XXXXXXX',
-    'X..X..X',
-    'XXXXXXX',
-    '.X.X.X.',
-    '..XXX..'
-  ],
-  'C and C++': [
-    '.XXXXX.',
-    'XX...XX',
-    'XX.....',
-    'XX.....',
-    'XX.....',
-    'XX...XX',
-    '.XXXXX.'
-  ],
-  'Tools for coding agents': [
-    '...X...',
-    '.XXXXX.',
-    'X.....X',
-    'X.X.X.X',
-    'X.....X',
-    '.XXXXX.',
-    '.X...X.'
-  ]
-};
-const moreWide = new Set(['Physics', 'Runs without a window', 'The web']);
-const iconDots = (rows: string[]) => rows
-  .flatMap((row, y) => [...row].map((c, x) => `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="${c === 'X' ? 0.36 : 0.12}" class="${c === 'X' ? 'on' : 'off'}"/>`))
-  .join('');
-
 // Measured against Bevy 0.20.1. Every number is from the guide's benchmark
 // page, which gives the method, the ranges and the commands to run it again.
 // Why someone would pick Ponko. Every figure is from the guide: the
@@ -385,9 +296,10 @@ const crabRects = crab
               </li>
             ))}
           </ul>
+          <p class="more-label">Also in the crate</p>
           <ul class="more">
             {more.map(([name, text, href]) => (
-              <li class:list={{ wide: moreWide.has(name) }}><a href={href}><svg class="dots-icon" viewBox="0 0 7 7" aria-hidden="true" set:html={iconDots(moreIcons[name])} /><b>{name}</b><span>{text}</span></a></li>
+              <li><a href={href}>{name}</a> <span>{text}</span></li>
             ))}
           </ul>
         </div>
