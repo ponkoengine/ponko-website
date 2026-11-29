@@ -66,38 +66,174 @@ int main() {
         .run([&](ponko::ctx& ctx) { crab = ctx.load_texture("crab.png"); });
 }`;
 
-// What comes with the crate, in pictures. Each level is the one the guide
-// gives the feature (see the maturity page).
+// What comes with the crate, in pictures.
 const tiles = [
-  { name: '2D', level: 'proven', image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
+  { name: '2D', wide: true, image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
     alt: 'A platformer level drawn with tiles, sprites, lights and text',
     text: 'Sprites, sprite sheets, Tiled tilemaps, text, particles and a camera.' },
-  { name: '3D', level: 'tested', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
+  { name: '3D', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
     alt: 'A dark floor of small cubes lit by dozens of coloured point lights',
     text: 'PBR meshes, glTF, skeletal animation, shadows, terrain and water, on wgpu.' },
-  { name: 'Your own shaders', level: 'tested', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
+  { name: 'Your own shaders', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
     alt: 'A pond with waves, a field of grass blades and a checkered ball, each drawn by its own shader',
     text: 'A material is a WGSL file you can open and change.' },
-  { name: 'Many entities', level: 'proven', image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
+  { name: 'Many entities', wide: true, image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
     alt: 'Two armies of ten thousand units each, red and blue, meeting in two long fronts between rocks and mud',
     text: 'An archetype ECS with queries that can run across all cores. Here two armies of 10,000 units fight.' },
-  { name: 'Pathfinding', level: 'tested', image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
+  { name: 'Pathfinding', wide: true, image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
     alt: 'Twenty thousand agents streaming along shared paths around obstacles toward one goal',
     text: 'Flow fields move crowds with one field for everyone. Here 20,000 agents share one.' },
-  { name: 'An inspector', level: 'tested', image: inspector, href: '/guide/inspector.html', link: 'The inspector',
+  { name: 'An inspector', image: inspector, href: '/guide/inspector.html', link: 'The inspector',
     alt: 'A running game with a panel beside it listing entities, their components and the time each system takes',
     text: 'A panel in the running game: entities, components and the time each system takes.' },
 ];
-const more: [string, string, string, string][] = [
-  ['Physics', 'proven in 2D, tested in 3D', 'Rapier bodies, joints, characters and vehicles.', '/guide/physics.html'],
-  ['UI', 'proven', 'Retained widgets, layout, animation and screen-reader records.', '/guide/ui.html'],
-  ['Sound', 'tested', 'Music, effects and 3D positioning.', '/guide/audio.html'],
-  ['Multiplayer', 'tested', 'Lockstep, rollback, replication and dedicated servers.', '/guide/multiplayer.html'],
-  ['Scenes and saves', 'proven', 'Scenes, prefabs, save slots and settings.', '/guide/storage.html'],
-  ['Runs without a window', 'proven', 'The same game at a fixed tick, for tests and servers.', '/guide/headless.html'],
-  ['The web', 'tested', 'WebGPU and WebGL2 builds from the same code.', '/guide/web.html'],
-  ['C and C++', 'tested', 'A C API and a C++17 wrapper over the same engine.', '/guide/c-cpp.html'],
-  ['Tools for coding agents', 'tested', 'An MCP server that starts, steps and inspects a game.', '/guide/agents.html'],
+// The rest of the crate, each with a few lines from the guide.
+const parts: { name: string; line: string; file: string; href: string; code: string; cppFile?: string; cpp?: string }[] = [
+  {
+    name: 'Physics', line: 'Rapier bodies, joints, characters and vehicles.', file: 'physics.rs', href: '/guide/physics.html',
+    code: `// The ground never moves.
+ctx.world.spawn((
+    d2::Transform::at(vec2(400.0, 590.0)),
+    RigidBody::fixed(),
+    Collider::rect(vec2(800.0, 20.0)),
+));
+// A bouncy ball: gravity and collisions move it.
+ctx.world.spawn((
+    d2::Transform::at(vec2(300.0, 100.0)),
+    RigidBody::dynamic(),
+    Collider::circle(16.0).restitution(0.8),
+));`,
+    cppFile: 'physics.cpp', cpp: `// The ground never moves.
+world.spawn(ponko::transform_at({400, 590}), ponko::fixed_body(),
+            ponko::rect_collider({800, 20}));
+// A bouncy ball: gravity and collisions move it.
+auto ball = ponko::circle_collider(16);
+ball.restitution = 0.8f;
+world.spawn(ponko::transform_at({300, 100}), ponko::dynamic_body(), ball);`,
+  },
+  {
+    name: 'UI', line: 'Retained widgets, layout, animation and screen readers.', file: 'shop.rs', href: '/guide/ui.html',
+    code: `let ui = &mut ctx.ui;
+let root = ui.root().layout(UiLayout::fill().padding(24.0).gap(12.0)).id();
+ui.label(root, "General store — choose an item");
+ui.toggle(root, "Gift wrap")
+    .layout(UiLayout::fixed(220.0, 28.0))
+    .name("gift");
+let buy = ui.button(root, "Buy selected item");
+buy.layout(UiLayout::fixed(220.0, 40.0)).enabled(false).name("buy");`,
+    cppFile: 'shop.cpp', cpp: `auto tree = ctx.ui_retained();
+auto root = tree.add_panel(ui::none, ui::fill().padding(24).gap(12));
+tree.add_label(root, "General store — choose an item", ui::fixed(400, 32));
+tree.add_toggle(root, "Gift wrap", false, ui::fixed(220, 28));
+auto buy = tree.add_button(root, "Buy selected item", ui::fixed(220, 40));
+tree.set_enabled(buy, false);
+tree.set_name(buy, "buy");`,
+  },
+  {
+    name: 'Sound', line: 'Music, effects and 3D positioning.', file: 'audio.rs', href: '/guide/audio.html',
+    code: `let hit = ctx.audio.load("hit.ogg");   // OGG, MP3, FLAC, WAV or AIFF from assets/
+ctx.audio.play(hit);
+
+let music = ctx.audio.load("theme.ogg");
+let song = ctx.audio.play_ex(music, SoundParams { volume: 0.5, looping: true, ..Default::default() });
+ctx.audio.stop(song);`,
+    cppFile: 'audio.cpp', cpp: `const ponko::sound hit = ctx.load_sound("hit.ogg");   // OGG Vorbis, WAV, MP3 or FLAC from assets/
+ctx.play_sound(hit);
+
+const ponko::sound music = ctx.load_sound("theme.ogg");
+auto params = ponko::sound_defaults();
+params.volume = 0.5f;
+params.looping = true;
+const ponko::playing song = ctx.play_sound(music, params);
+ctx.stop_sound(song);`,
+  },
+  {
+    name: 'Multiplayer', line: 'Lockstep, rollback, replication and dedicated servers.', file: 'arena.rs', href: '/guide/multiplayer.html',
+    code: `// A plain component, the same on the server and every client.
+#[derive(Component, Replicate, Clone, Copy, Default)]
+struct Fighter {
+    #[replicate(min = -1000.0, max = 1000.0, step = 0.01)]
+    x: f32,
+    #[replicate(bits = 7)]
+    hp: u8,
+}
+
+// The server: up to 16 clients over UDP.
+let server = Game::new("Arena", 800, 600)
+    .replication(Replication::new().component::<Fighter>())
+    .messages(NetMessages::host("0.0.0.0:7777", 16)?);`,
+    cppFile: 'arena.cpp', cpp: `struct Fighter {          // a plain struct, the same on the server and clients
+    float x = 0;
+    std::uint8_t hp = 0;
+};
+// What replicates, declared in setup on every side.
+static void declare_replication(ponko::ctx& ctx) {
+    static const std::vector<PonkoReplicatedField> fields = {
+        {"x", offsetof(Fighter, x), PONKO_REPLICATED_F32, PONKO_FIELD_RANGE, -1000, 1000, 0.01f, 0},
+        {"hp", offsetof(Fighter, hp), PONKO_REPLICATED_U8, PONKO_FIELD_BITS, 0, 0, 0, 7},
+    };
+    PonkoReplicatedComponent fighter = ctx.replicated<Fighter>("fighter", fields);
+    ctx.replication(&fighter, 1);
+}`,
+  },
+  {
+    name: 'Saves', line: 'Scenes, prefabs, save slots and settings.', file: 'options.rs', href: '/guide/storage.html',
+    code: `fn load_options(ctx: &mut Ctx) -> Options {
+    // A first run has no file (and a damaged one isn't JSON): the defaults.
+    ctx.storage.read_json("options.json").unwrap_or_default()
+}
+
+fn keep_options(ctx: &mut Ctx, options: &Options) {
+    // The old file stays whole until the new one is, then becomes the backup.
+    if let Err(e) = ctx.storage.write_json("options.json", options) {
+        eprintln!("{e}"); // a full or read-only disk: the game goes on
+    }
+}`,
+    cppFile: 'options.cpp', cpp: `static void keep_volume(ponko::ctx& ctx, float volume) {
+    // The old file stays whole until the new one is, then becomes the backup.
+    ctx.storage_write("volume.txt", std::to_string(volume));
+}
+
+static float saved_volume(ponko::ctx& ctx) {
+    auto text = ctx.storage_read_text("volume.txt");   // nothing on a first run
+    return text ? std::stof(*text) : 1.0f;
+}
+
+static void quick_save(ponko::ctx& ctx) { ctx.save_world("quick"); }   // saves/quick.json
+static void quick_load(ponko::ctx& ctx) { ctx.load_world("quick"); }`,
+  },
+  {
+    name: 'Tests', line: 'The same game with no window and no GPU, at a fixed tick.', file: 'tests/fall.rs', href: '/guide/headless.html',
+    code: `fn fall(ctx: &mut Ctx) {
+    let dt = ctx.time.dt();
+    ctx.world.query::<&mut Pos>().for_each(|p| p.0 -= 10.0 * dt);
+}
+
+#[test]
+fn things_fall_ten_units_per_second() {
+    let mut world = Game::new("test", 800, 600)
+        .sim_system(fall)
+        .setup(|ctx| {
+            ctx.world.spawn((Pos(100.0),));
+        })
+        .run_headless(60);
+    let y = world.query::<&Pos>().iter().next().unwrap().0;
+    assert!((y - 90.0).abs() < 1e-3);
+}`,
+    cppFile: 'tests/fall.cpp', cpp: `struct Pos { float y; };
+
+static void things_fall_ten_units_per_second() {
+    ponko::entity thing = 0;
+    auto world = ponko::game("test", 800, 600)
+        .sim_system([](ponko::ctx& ctx) {
+            const float dt = ctx.dt();
+            ctx.world().each([dt](Pos& p) { p.y -= 10 * dt; });
+        }, "fall")
+        .run_headless(60, [&](ponko::ctx& ctx) { thing = ctx.world().spawn(Pos{100}); });
+    const float y = world.get<Pos>(thing).y;
+    if (std::fabs(y - 90) > 1e-3f) { std::fprintf(stderr, "fell to %f\\n", double(y)); std::abort(); }
+}`,
+  },
 ];
 
 // Measured against Bevy 0.20.1. Every number is from the guide's benchmark
@@ -178,6 +314,42 @@ const code: [number, string][] = [
   [1, `        });`],
   [1, `}`],
 ];
+// The same first game in C++, step by step.
+const cppCode: [number, string][] = [
+  [1, `#include ${Q('"ponko.hpp"')}`],
+  [1, ''],
+  [1, `${S('int')} <span class="fn">main</span>() {`],
+  [3, `    ponko::texture crab{};`],
+  [3, `    ponko::vec2 position{400, 300};`],
+  [1, `    ponko::game(${Q('"My Game"')}, 800, 600)`],
+  [7, `        .system([](ponko::ctx&amp; ctx) {`],
+  [7, `            ${S('const float')} dt = ctx.dt();`],
+  [7, `            ctx.world().each([dt](ponko::transform2d&amp; t) { t.rotation += dt; });`],
+  [7, `        })`],
+  [2, `        .system([&amp;](ponko::ctx&amp; ctx) {`],
+  [2, `            ctx.clear(ponko::rgb(0.165f, 0.098f, 0.086f));`],
+  [4, `            ${S('if')} (ctx.key_down(PONKO_KEY_RIGHT)) position.x += 200 * ctx.dt();`],
+  [5, `            ${S('if')} (ctx.key_down(PONKO_KEY_LEFT))  position.x -= 200 * ctx.dt();`],
+  [3, `            ctx.draw(crab, position);`],
+  [2, `        })`],
+  [1, `        .run([&amp;](ponko::ctx&amp; ctx) {`],
+  [3, `            crab = ctx.load_texture(${Q('"crab.png"')});`],
+  [6, `            ${S('for')} (${S('int')} i = 0; i &lt; 1000; ++i) {`],
+  [6, `                ponko::vec2 at{${S('float')}(i % 40) * 20, ${S('float')}(i / 40) * 24};`],
+  [6, `                ctx.world().spawn(ponko::transform_at(at), ponko::sprite_of(crab));`],
+  [6, `            }`],
+  [1, `        });`],
+  [1, `}`],
+];
+const cppSteps = [
+  '<code>ponko::game</code> opens an 800 × 600 window. The function given to <code>run</code> is your setup: it runs once.',
+  'A system runs every frame. This one starts with <code>ctx.clear</code>, which fills the frame with one colour before anything else is drawn.',
+  '<code>load_texture</code> loads <code>assets/crab.png</code> in setup, and <code>ctx.draw</code> draws it every frame.',
+  'Hold <kbd>→</kbd> and the crab moves right at 200 pixels per second. Multiplying by <code>ctx.dt()</code> keeps that speed the same at any frame rate.',
+  'The same again for <kbd>←</kbd>.',
+  'The loop spawns a thousand entities, each with a position and a sprite. The engine draws them all for you.',
+  'Systems run in the order you add them. This one turns every entity that has a <code>ponko::transform2d</code>.',
+];
 const steps = [
   ['A window', '<code>Game::new</code> opens an 800 × 600 window. The closure given to <code>run</code> is your setup: it runs once and returns the closure that runs every frame.'],
   ['A colour', '<code>ctx.gfx.clear</code> fills each frame with one colour before anything else is drawn.'],
@@ -187,7 +359,7 @@ const steps = [
   ['Entities', '<code>spawn_batch</code> creates a thousand entities, each with a position and a sprite. The engine draws them all for you.'],
   ['A system', 'A system is a function that runs every frame. This one turns every entity that has a <code>d2::Transform</code>.'],
 ];
-const captions = steps.map(([title, text], i) => `<span class="step-n">${i + 1} / ${steps.length}</span><b>${title}.</b> ${text}`);
+const captions = steps.map(([title, text], i) => `<span class="step-n">${i + 1} / ${steps.length}</span><b>${title}.</b> <span data-lang-block="rust">${text}</span><span data-lang-block="cpp">${cppSteps[i]}</span>`);
 
 // A pixel crab for the preview.
 const crab = ['..X.......X..', '.XX.......XX.', '.X..X...X..X.', '.XXXOXXXOXXX.', '..XXXXXXXXX..', 'XXXXXXXXXXXXX', 'X.XXXXXXXXX.X', '..X.X...X.X..'];
@@ -201,6 +373,7 @@ const crabRects = crab
   socialTitle="Ponko Engine"
   socialDescription="A free, open-source Rust engine for 2D and 3D games that you write as plain code."
 >
+    <script is:inline>try { if (localStorage.getItem('ponko-lang') === 'cpp') document.documentElement.dataset.lang = 'cpp'; } catch {}</script>
     <main id="main">
       <section class="hero wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
@@ -269,26 +442,60 @@ const crabRects = crab
           <div class="row">
             <h2 id="features-title">One crate, and what is in it.</h2>
             <div class="body">
-              <p><code>cargo add ponko</code> brings all of this, and Cargo features switch off what a game leaves out. Each part carries a level: <a href="/guide/maturity.html">what the levels mean</a>.</p>
+              <p>One crate, with each part a Cargo feature. The defaults make a windowed game with sound; switch on 3D, physics or navigation, and switch off what a game leaves out.</p>
+              <div class="code term">
+                <div class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="cargo add ponko" aria-label="Copy the command cargo add ponko">Copy</button></div>
+                <pre><code><span class="t-cmd"><span class="t-prompt">$</span> cargo add ponko</span>
+<span class="t-out"><span class="t-verb">  Adding</span> ponko v{release.stable} to dependencies</span>
+<span class="t-out">         Features:</span>
+<span class="t-out">         <span class="t-on">+</span> audio      <span class="t-on">+</span> gamepad</span>
+<span class="t-out">         <span class="t-on">+</span> inspector  <span class="t-on">+</span> window</span>
+<span class="t-out">         <span class="t-off">-</span> 3d         <span class="t-off">-</span> physics</span>
+<span class="t-out">         <span class="t-off">-</span> navmesh    <span class="t-off">-</span> steam</span>
+<span class="t-out t-dim">         and 7 more</span></code></pre>
+              </div>
             </div>
           </div>
           <ul class="tiles">
             {tiles.map((t) => (
-              <li>
+              <li class:list={{ wide: t.wide }}>
                 <a href={t.href}>
                   <Image src={t.image} alt={t.alt} widths={[480, 800]} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 400px" loading="lazy" />
-                  <h3>{t.name}<span class="level">{t.level}</span></h3>
-                  <p>{t.text}</p>
-                  <span class="arrow">{t.link}</span>
+                  <div class="tile-text">
+                    <h3>{t.name}</h3>
+                    <p>{t.text}</p>
+                    <span class="arrow">{t.link}</span>
+                  </div>
                 </a>
               </li>
             ))}
           </ul>
-          <ul class="more">
-            {more.map(([name, level, text, href]) => (
-              <li><a href={href} title={text}><b>{name}</b><span class="level">{level}</span></a></li>
-            ))}
-          </ul>
+          <div class="parts" id="parts">
+            <div class="parts-list" role="tablist" aria-label="Also in the crate" aria-orientation="vertical">
+              <p class="parts-label">Also in the crate</p>
+              {parts.map((p, i) => (
+                <button type="button" role="tab" id={`part-tab-${i}`} aria-controls={`part-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                  <b>{p.name}</b><span>{p.line}</span>
+                </button>
+              ))}
+            </div>
+            <div class="code parts-code">
+              {parts.map((p, i) => (
+                <div class="part" id={`part-${i}`} role="tabpanel" aria-labelledby={`part-tab-${i}`} hidden={i !== 0}>
+                  <div class="code-bar">
+                    <span><span data-lang-block="rust">{p.file}</span><span data-lang-block="cpp">{p.cppFile}</span></span>
+                    <span class="lang-switch" role="group" aria-label="Language">
+                      <button type="button" data-set-lang="rust">Rust</button><button type="button" data-set-lang="cpp">C++</button>
+                    </span>
+                  </div>
+                  <div data-lang-block="rust"><Code code={p.code} lang="rust" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" /></div>
+                  <div data-lang-block="cpp"><Code code={p.cpp!} lang="cpp" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" /></div>
+                  <a class="arrow part-guide" href={p.href}>{p.name} in the guide</a>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p class="parts-more">And builds for <a href="/guide/web.html">the web</a> from the same code, <a href="/guide/c-cpp.html">a C API and a C++17 wrapper</a>, <a href="/guide/agents.html">an MCP server</a> that lets coding agents start, step and inspect a game, all under the MIT or Apache 2.0 license.</p>
         </div>
       </section>
 
@@ -297,14 +504,21 @@ const crabRects = crab
           <div class="row">
             <h2 id="hello-title">Your first game, a few lines at a time.</h2>
             <div class="body">
-              <p>The program from the top of this page, grown in seven steps. The panel beside the code is a drawing of each step, not the engine running.</p>
+              <p>The program from the top of this page, grown in seven steps, in Rust or C++. The panel beside the code is a drawing of each step, not the engine running.</p>
               <p><a class="arrow" href="/guide/getting-started.html">Write it yourself in the guide</a></p>
             </div>
           </div>
           <div class="hello" id="hello-demo" role="group" aria-roledescription="walkthrough" aria-label="A first game in seven steps">
-            <div class="code" style={`--lines:${code.length}`}>
-              <div class="code-bar"><span>src/main.rs</span><span class="code-meter" aria-hidden="true"><i></i></span></div>
-              <pre><code>{code.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
+            <div class="code" style={`--lines:${Math.max(code.length, cppCode.length)}`}>
+              <div class="code-bar">
+                <span><span data-lang-block="rust">src/main.rs</span><span data-lang-block="cpp">main.cpp</span></span>
+                <span class="lang-switch" role="group" aria-label="Language">
+                  <button type="button" data-set-lang="rust">Rust</button><button type="button" data-set-lang="cpp">C++</button>
+                </span>
+                <span class="code-meter" aria-hidden="true"><i></i></span>
+              </div>
+              <pre data-lang-block="rust"><code>{code.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
+              <pre data-lang-block="cpp"><code>{cppCode.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
             </div>
             <div class="game">
               <div class="game-bar"><span>My Game</span><span>800 × 600</span></div>
@@ -448,27 +662,59 @@ const crabRects = crab
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       document.querySelectorAll<HTMLCanvasElement>('.board').forEach((el) => board(el, still));
-      const helloEl = document.querySelector<HTMLElement>('#hello-demo');
-      if (helloEl) hello(helloEl, still);
-
-      // The language tabs over the first program.
-      const tabs = [...document.querySelectorAll<HTMLButtonElement>('#hero-code [role="tab"]')];
-      const pick = (tab: HTMLButtonElement) => {
-        for (const t of tabs) {
+      // The parts of the crate: a tab for each, its code beside.
+      const partTabs = [...document.querySelectorAll<HTMLButtonElement>('#parts [role="tab"]')];
+      const pickPart = (tab: HTMLButtonElement) => {
+        for (const t of partTabs) {
           const on = t === tab;
           t.setAttribute('aria-selected', String(on));
           t.tabIndex = on ? 0 : -1;
           document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
         }
       };
-      tabs.forEach((tab, i) => {
-        tab.addEventListener('click', () => pick(tab));
+      partTabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => pickPart(tab));
         tab.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-          pick(next);
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const next = partTabs[(i + step + partTabs.length) % partTabs.length];
+          pickPart(next);
           next.focus();
         });
       });
+      const helloEl = document.querySelector<HTMLElement>('#hello-demo');
+      if (helloEl) hello(helloEl, still);
+
+      // One language for every code block on the page, Rust or C++,
+      // remembered between visits.
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('#hero-code [role="tab"]')];
+      const langOf = (tab: HTMLButtonElement) => (tab.id === 'tab-cpp' ? 'cpp' : 'rust');
+      const setLang = (lang: string, remember = true) => {
+        document.documentElement.dataset.lang = lang;
+        for (const t of tabs) {
+          const on = langOf(t) === lang;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+        }
+        document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+        if (remember) try { localStorage.setItem('ponko-lang', lang); } catch {}
+      };
+      let saved: string | null = null;
+      try { saved = localStorage.getItem('ponko-lang'); } catch {}
+      setLang(saved === 'cpp' ? 'cpp' : 'rust', false);
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => setLang(langOf(tab)));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          setLang(langOf(next));
+          next.focus();
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) =>
+        b.addEventListener('click', () => setLang(b.dataset.setLang!)));
     </script>
 </Base>

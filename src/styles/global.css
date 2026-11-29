@@ -657,6 +657,11 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 }
 .demo-stage {
   position: relative;
+  /* Safari sizes a grid item with an aspect ratio from its stretched height
+     (or from nothing, on phones): give it the column's width and let the
+     ratio set its height. */
+  width: 100%;
+  align-self: start;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 14px;
@@ -1353,7 +1358,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .fine a:not(.arrow),
 .facts a,
 .row .body > p a:not(.arrow),
-.page a:not(.arrow, .pill, .card, .play) {
+.page a:not(.arrow, .pill, .card, .play, .run) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--faint);
@@ -1363,35 +1368,41 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .fine a:not(.arrow):hover,
 .facts a:hover,
 .row .body > p a:not(.arrow):hover,
-.page a:not(.arrow, .pill, .card, .play):hover {
+.page a:not(.arrow, .pill, .card, .play, .run):hover {
   text-decoration-color: var(--accent);
 }
 
 /* The first program: two languages in one frame. Both panels sit in the
    same grid cell, so the frame keeps the taller one's height. */
 .hero-code .code-bar {
-  padding-left: 8px;
+  padding-left: 10px;
 }
+/* The hero's tabs look like every other language switch on the page. */
 .tabs {
-  display: flex;
-  gap: 2px;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
 }
 .tabs button {
-  height: 28px;
-  padding: 0 12px;
+  height: auto;
+  padding: 3px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: none;
   color: var(--muted);
   font: inherit;
   cursor: pointer;
 }
-.tabs button:hover {
+.tabs button:hover,
+.lang-switch button:hover {
   color: var(--ink);
 }
-.tabs button[aria-selected="true"] {
-  background: var(--raised);
-  color: var(--ink);
+.tabs button[aria-selected="true"],
+.tabs button[aria-selected="true"]:hover,
+.lang-switch button[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: #fff;
 }
 .panels {
   display: grid;
@@ -2041,9 +2052,6 @@ a[href^="http"]:not(.links a, .card, .play)::after,
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .more {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .demo-split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2073,6 +2081,18 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 @media (max-width: 700px) {
   .pick {
     padding: 22px 20px 26px;
+  }
+  .run {
+    gap: 10px;
+    background: rgb(10 8 7 / 0.15);
+  }
+  .run .pill {
+    height: 46px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+  .run-note {
+    font-size: 12px;
   }
   .pick ul {
     grid-template-columns: minmax(0, 1fr);
@@ -2165,4 +2185,218 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 }
 .fine p {
   break-inside: avoid;
+}
+
+/* The crate's command, as a terminal with what Cargo prints back. */
+.term {
+  margin-top: 22px;
+}
+.term .copy {
+  border: 0;
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 3px 10px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.term .copy:hover {
+  color: var(--ink);
+}
+.term pre {
+  padding: 16px 20px;
+  white-space: pre;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.t-cmd {
+  color: var(--ink);
+}
+.t-prompt,
+.t-on {
+  color: var(--accent);
+}
+.t-verb {
+  color: var(--ink);
+  font-weight: 600;
+}
+.t-out {
+  color: var(--text);
+}
+.t-off,
+.t-dim {
+  color: var(--faint);
+}
+
+/* What comes in the crate: pictures on a grid where every other row puts
+   its wide picture on the other side. */
+.tiles li.wide {
+  grid-column: span 2;
+}
+.tiles img {
+  height: 240px;
+  aspect-ratio: auto;
+}
+
+/* The rest of the crate: a list of parts beside the code for the one
+   picked, as in the guide. */
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 40px;
+  align-items: start;
+  margin-top: 88px;
+}
+.parts-label {
+  margin: 0 0 10px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.parts-list button {
+  display: block;
+  width: 100%;
+  padding: 13px 0 13px 18px;
+  border: 0;
+  border-left: 2px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.parts-list b {
+  display: block;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.parts-list span {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.parts-list button:hover b {
+  color: var(--ink);
+}
+.parts-list button[aria-selected="true"] {
+  border-left-color: var(--accent);
+}
+.parts-list button[aria-selected="true"] b {
+  color: var(--ink);
+}
+.parts-code {
+  position: sticky;
+  top: 100px;
+  min-height: 456px; /* the longest part, so the page doesn't jump */
+}
+.parts-code pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.parts-code .code-bar .arrow {
+  font-family: var(--sans, inherit);
+  font-size: 13px;
+}
+/* Rust or C++: one choice for every code block on the page. */
+:root:not([data-lang="cpp"]) [data-lang-block="cpp"],
+:root[data-lang="cpp"] [data-lang-block="rust"] {
+  display: none;
+}
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+.lang-switch button {
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  padding: 3px 10px;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+.hello .code-bar .lang-switch {
+  margin-left: auto;
+  margin-right: 16px;
+}
+.part-guide {
+  display: inline-block;
+  margin: 0 20px 18px;
+  font-size: 14px;
+}
+.parts-more {
+  max-width: 46em;
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+@media (max-width: 900px) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 64px;
+  }
+  .parts-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .parts-label {
+    flex-basis: 100%;
+  }
+  .parts-list button {
+    width: auto;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .parts-list button[aria-selected="true"] {
+    border-color: var(--accent);
+  }
+  .parts-list b {
+    font-size: 15px;
+  }
+  .parts-list span {
+    display: none;
+  }
+  .parts-code {
+    position: static;
+    min-height: 0;
+  }
+  .parts-code pre {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .tiles li.wide {
+    grid-column: auto;
+  }
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+
+/* The crowd only spins while the walkthrough is on screen. */
+.hello.away .crowd i {
+  animation-play-state: paused;
 }

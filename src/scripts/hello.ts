@@ -113,6 +113,7 @@ export function hello(root: HTMLElement, still: boolean) {
   setPlaying(playing);
   new IntersectionObserver(([e]) => {
     onScreen = e.isIntersecting;
+    root.classList.toggle('away', !onScreen);
     schedule();
   }, { threshold: 0.35 }).observe(root);
 }

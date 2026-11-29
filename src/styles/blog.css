@@ -488,7 +488,7 @@ span.pager-step:last-child::after {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin: 84px var(--inset) 56px;
+  margin: 84px var(--inset) 64px;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--window);
@@ -529,7 +529,7 @@ span.pager-step:last-child::after {
   z-index: -1;
   top: 0;
   right: 0;
-  width: min(1100px, 78%);
+  width: min(960px, 54%);
   height: 100%;
   opacity: 0.7;
   -webkit-mask-image: radial-gradient(75% 80% at 72% 40%, #000 25%, transparent 75%), linear-gradient(#000 45%, transparent 90%);
@@ -538,11 +538,17 @@ span.pager-step:last-child::after {
   mask-composite: intersect;
 }
 .post-hero .post-hero-grid {
-  padding-top: 84px;
-  padding-bottom: 120px;
+  padding-top: 72px;
+  padding-bottom: 72px;
 }
 .post-head {
   max-width: var(--measure);
+}
+/* Beside the picture, the words wrap before they reach the dots. */
+@media (min-width: 901px) {
+  .post-hero .post-head {
+    max-width: min(var(--measure), 54%);
+  }
 }
 /* Small facts over the dots (date, topic, author, reading time) sit in
    chips of frosted glass so they stay easy to read. */
@@ -1101,12 +1107,15 @@ span.pager-step:last-child::after {
   .post-hero {
     --inset: 8px;
     margin-top: 76px;
-    margin-bottom: 36px;
+    margin-bottom: 40px;
     border-radius: 20px;
   }
+  .post-hero .wrap {
+    padding: 0 22px;
+  }
   .post-hero .post-hero-grid {
-    padding-top: 48px;
-    padding-bottom: 72px;
+    padding-top: 40px;
+    padding-bottom: 40px;
   }
   .post-hero .post-hero-art {
     width: 100%;
@@ -1114,7 +1123,10 @@ span.pager-step:last-child::after {
     opacity: 0.45;
   }
   :root:not([data-theme="dark"]) .post-hero .post-hero-art {
-    opacity: 0.6;
+    left: auto;
+    width: 75%;
+    height: 45%;
+    opacity: 0.45;
     -webkit-mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
     mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
   }
