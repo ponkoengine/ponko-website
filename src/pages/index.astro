@@ -87,19 +87,92 @@ const tiles = [
     alt: 'A running game with a panel beside it listing entities, their components and the time each system takes',
     text: 'A panel in the running game: entities, components and the time each system takes.' },
 ];
-// The rest of the crate, as a spec sheet: a label, the facts, and the
-// guide chapter.
-const spec: [string, string[], string][] = [
-  ['Physics', ['Rapier', 'bodies', 'joints', 'characters', 'vehicles'], '/guide/physics.html'],
-  ['UI', ['retained widgets', 'layout', 'animation', 'screen readers'], '/guide/ui.html'],
-  ['Sound', ['music', 'effects', '3D positioning'], '/guide/audio.html'],
-  ['Multiplayer', ['lockstep', 'rollback', 'replication', 'dedicated servers'], '/guide/multiplayer.html'],
-  ['Scenes and saves', ['scenes', 'prefabs', 'save slots', 'settings'], '/guide/storage.html'],
-  ['Headless', ['fixed tick', 'no window', 'tests', 'servers'], '/guide/headless.html'],
-  ['Web', ['WebGPU', 'WebGL2', 'the same code'], '/guide/web.html'],
-  ['Languages', ['Rust', 'C', 'C++17'], '/guide/c-cpp.html'],
-  ['Coding agents', ['MCP server', 'start', 'step', 'inspect'], '/guide/agents.html'],
-  ['License', ['MIT', 'Apache 2.0'], `${site.github}/blob/main/LICENSE-MIT`],
+// The rest of the crate, each with a few lines from the guide.
+const parts: { name: string; line: string; file: string; href: string; code: string }[] = [
+  {
+    name: 'Physics', line: 'Rapier bodies, joints, characters and vehicles.', file: 'physics.rs', href: '/guide/physics.html',
+    code: `// The ground never moves.
+ctx.world.spawn((
+    d2::Transform::at(vec2(400.0, 590.0)),
+    RigidBody::fixed(),
+    Collider::rect(vec2(800.0, 20.0)),
+));
+// A bouncy ball: gravity and collisions move it.
+ctx.world.spawn((
+    d2::Transform::at(vec2(300.0, 100.0)),
+    RigidBody::dynamic(),
+    Collider::circle(16.0).restitution(0.8),
+));`,
+  },
+  {
+    name: 'UI', line: 'Retained widgets, layout, animation and screen readers.', file: 'shop.rs', href: '/guide/ui.html',
+    code: `let ui = &mut ctx.ui;
+let root = ui.root().layout(UiLayout::fill().padding(24.0).gap(12.0)).id();
+ui.label(root, "General store — choose an item");
+ui.toggle(root, "Gift wrap")
+    .layout(UiLayout::fixed(220.0, 28.0))
+    .name("gift");
+let buy = ui.button(root, "Buy selected item");
+buy.layout(UiLayout::fixed(220.0, 40.0)).enabled(false).name("buy");`,
+  },
+  {
+    name: 'Sound', line: 'Music, effects and 3D positioning.', file: 'audio.rs', href: '/guide/audio.html',
+    code: `let hit = ctx.audio.load("hit.ogg");   // OGG, MP3, FLAC, WAV or AIFF from assets/
+ctx.audio.play(hit);
+
+let music = ctx.audio.load("theme.ogg");
+let song = ctx.audio.play_ex(music, SoundParams { volume: 0.5, looping: true, ..Default::default() });
+ctx.audio.stop(song);`,
+  },
+  {
+    name: 'Multiplayer', line: 'Lockstep, rollback, replication and dedicated servers.', file: 'arena.rs', href: '/guide/multiplayer.html',
+    code: `// A plain component, the same on the server and every client.
+#[derive(Component, Replicate, Clone, Copy, Default)]
+struct Fighter {
+    #[replicate(min = -1000.0, max = 1000.0, step = 0.01)]
+    x: f32,
+    #[replicate(bits = 7)]
+    hp: u8,
+}
+
+// The server: up to 16 clients over UDP.
+let server = Game::new("Arena", 800, 600)
+    .replication(Replication::new().component::<Fighter>())
+    .messages(NetMessages::host("0.0.0.0:7777", 16)?);`,
+  },
+  {
+    name: 'Saves', line: 'Scenes, prefabs, save slots and settings.', file: 'options.rs', href: '/guide/storage.html',
+    code: `fn load_options(ctx: &mut Ctx) -> Options {
+    // A first run has no file (and a damaged one isn't JSON): the defaults.
+    ctx.storage.read_json("options.json").unwrap_or_default()
+}
+
+fn keep_options(ctx: &mut Ctx, options: &Options) {
+    // The old file stays whole until the new one is, then becomes the backup.
+    if let Err(e) = ctx.storage.write_json("options.json", options) {
+        eprintln!("{e}"); // a full or read-only disk: the game goes on
+    }
+}`,
+  },
+  {
+    name: 'Tests', line: 'The same game with no window and no GPU, at a fixed tick.', file: 'tests/fall.rs', href: '/guide/headless.html',
+    code: `fn fall(ctx: &mut Ctx) {
+    let dt = ctx.time.dt();
+    ctx.world.query::<&mut Pos>().for_each(|p| p.0 -= 10.0 * dt);
+}
+
+#[test]
+fn things_fall_ten_units_per_second() {
+    let mut world = Game::new("test", 800, 600)
+        .sim_system(fall)
+        .setup(|ctx| {
+            ctx.world.spawn((Pos(100.0),));
+        })
+        .run_headless(60);
+    let y = world.query::<&Pos>().iter().next().unwrap().0;
+    assert!((y - 90.0).abs() < 1e-3);
+}`,
+  },
 ];
 
 // Measured against Bevy 0.20.1. Every number is from the guide's benchmark
@@ -299,21 +372,25 @@ const crabRects = crab
               </li>
             ))}
           </ul>
-          <div class="spec" id="spec">
-            <div class="spec-head"><span>Also in the crate</span><span>ponko {release.version}</span></div>
-            <ul class="spec-rows">
-              {spec.map(([label, facts, href], i) => (
-                <li style={`--i:${i}`}>
-                  <a href={href}>
-                    <span class="spec-k">{label}</span>
-                    <span class="spec-lead" aria-hidden="true"></span>
-                    <span class="spec-v">{facts.map((f, j) => <>{j > 0 && <i aria-hidden="true">·</i>}{f}</>)}</span>
-                    <span class="spec-go" aria-hidden="true">→</span>
-                  </a>
-                </li>
+          <div class="parts" id="parts">
+            <div class="parts-list" role="tablist" aria-label="Also in the crate" aria-orientation="vertical">
+              <p class="parts-label">Also in the crate</p>
+              {parts.map((p, i) => (
+                <button type="button" role="tab" id={`part-tab-${i}`} aria-controls={`part-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                  <b>{p.name}</b><span>{p.line}</span>
+                </button>
               ))}
-            </ul>
+            </div>
+            <div class="code parts-code">
+              {parts.map((p, i) => (
+                <div class="part" id={`part-${i}`} role="tabpanel" aria-labelledby={`part-tab-${i}`} hidden={i !== 0}>
+                  <div class="code-bar"><span>{p.file}</span><a class="arrow" href={p.href}>The guide</a></div>
+                  <Code code={p.code} lang="rust" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" />
+                </div>
+              ))}
+            </div>
           </div>
+          <p class="parts-more">And builds for <a href="/guide/web.html">the web</a> from the same code, <a href="/guide/c-cpp.html">a C API and a C++17 wrapper</a>, <a href="/guide/agents.html">an MCP server</a> that lets coding agents start, step and inspect a game, all under the MIT or Apache 2.0 license.</p>
         </div>
       </section>
 
@@ -473,18 +550,27 @@ const crabRects = crab
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       document.querySelectorAll<HTMLCanvasElement>('.board').forEach((el) => board(el, still));
-      // The spec sheet's rows come in one after another the first time it is seen.
-      const specEl = document.querySelector<HTMLElement>('#spec');
-      if (specEl && !still && 'IntersectionObserver' in window) {
-        specEl.classList.add('spec-wait');
-        const seen = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            specEl.classList.add('spec-in');
-            seen.disconnect();
-          }
-        }, { threshold: 0.25 });
-        seen.observe(specEl);
-      }
+      // The parts of the crate: a tab for each, its code beside.
+      const partTabs = [...document.querySelectorAll<HTMLButtonElement>('#parts [role="tab"]')];
+      const pickPart = (tab: HTMLButtonElement) => {
+        for (const t of partTabs) {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+        }
+      };
+      partTabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => pickPart(tab));
+        tab.addEventListener('keydown', (e) => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const next = partTabs[(i + step + partTabs.length) % partTabs.length];
+          pickPart(next);
+          next.focus();
+        });
+      });
       const helloEl = document.querySelector<HTMLElement>('#hello-demo');
       if (helloEl) hello(helloEl, still);
 
