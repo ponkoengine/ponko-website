@@ -1260,17 +1260,3 @@ span.pager-step:last-child::after {
     animation: none;
   }
 }
-
-/* Firefox redraws a masked, moving layer on every frame: there the glow
-   holds still and the facts over the dots have no blur behind them. */
-@supports (-moz-appearance: none) {
-  .dot-glow {
-    animation: none;
-  }
-  .post-kicker > *,
-  .post-head .post-meta > * {
-    background: color-mix(in srgb, var(--panel) 92%, transparent);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}

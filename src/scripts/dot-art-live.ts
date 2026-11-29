@@ -92,16 +92,14 @@ export function liveArt(root: HTMLElement): () => void {
   }
 
   // Slow and calm, like a console menu's background: the picture's own
-  // time runs at a third of real time. About 30 frames a second is plenty;
-  // Firefox, which redraws the masks over the canvas each frame, gets 15.
+  // time runs at a third of real time. About 30 frames a second is plenty.
   const PACE = 0.32;
-  const STEP = /firefox/i.test(navigator.userAgent) ? 64 : 32;
   let visible = false, frame = 0, last = 0;
   const start = performance.now();
   function tick(now: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - last > STEP) {
+    if (now - last > 32) {
       last = now;
       draw(((now - start) / 1000) * PACE);
     }
