@@ -68,7 +68,7 @@ int main() {
 
 // What comes with the crate, in pictures.
 const tiles = [
-  { name: '2D', image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
+  { name: '2D', wide: true, image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
     alt: 'A platformer level drawn with tiles, sprites, lights and text',
     text: 'Sprites, sprite sheets, Tiled tilemaps, text, particles and a camera.' },
   { name: '3D', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
@@ -77,10 +77,10 @@ const tiles = [
   { name: 'Your own shaders', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
     alt: 'A pond with waves, a field of grass blades and a checkered ball, each drawn by its own shader',
     text: 'A material is a WGSL file you can open and change.' },
-  { name: 'Many entities', image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
+  { name: 'Many entities', wide: true, image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
     alt: 'Two armies of ten thousand units each, red and blue, meeting in two long fronts between rocks and mud',
     text: 'An archetype ECS with queries that can run across all cores. Here two armies of 10,000 units fight.' },
-  { name: 'Pathfinding', image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
+  { name: 'Pathfinding', wide: true, image: flow, href: '/guide/pathfinding.html', link: 'Flow fields',
     alt: 'Twenty thousand agents streaming along shared paths around obstacles toward one goal',
     text: 'Flow fields move crowds with one field for everyone. Here 20,000 agents share one.' },
   { name: 'An inspector', image: inspector, href: '/guide/inspector.html', link: 'The inspector',
@@ -98,6 +98,95 @@ const more: [string, string, string][] = [
   ['C and C++', 'A C API and a C++17 wrapper over the same engine.', '/guide/c-cpp.html'],
   ['Tools for coding agents', 'An MCP server that starts, steps and inspects a game.', '/guide/agents.html'],
 ];
+
+// A small picture in dots for each of the rest, drawn on a 7 × 7 grid.
+const moreIcons: Record<string, string[]> = {
+  'Physics': [
+    '..XXX..',
+    '.XXXXX.',
+    '.XXXXX.',
+    '..XXX..',
+    '.......',
+    '.......',
+    'XXXXXXX'
+  ],
+  'UI': [
+    'XXXXXXX',
+    'X.....X',
+    'XXXXXXX',
+    'X.....X',
+    'X.XXX.X',
+    'X.....X',
+    'XXXXXXX'
+  ],
+  'Sound': [
+    '...X...',
+    '..XX.X.',
+    'XXXX..X',
+    'XXXX..X',
+    'XXXX..X',
+    '..XX.X.',
+    '...X...'
+  ],
+  'Multiplayer': [
+    'XX...XX',
+    'XX...XX',
+    '..X.X..',
+    '...X...',
+    '..X.X..',
+    'XX...XX',
+    'XX...XX'
+  ],
+  'Scenes and saves': [
+    'XXXXXX.',
+    'X.XX.XX',
+    'X.XX..X',
+    'X.....X',
+    'X.XXX.X',
+    'X.XXX.X',
+    'XXXXXXX'
+  ],
+  'Runs without a window': [
+    '.......',
+    'X......',
+    '.X.....',
+    '..X....',
+    '.X.....',
+    'X...XXX',
+    '.......'
+  ],
+  'The web': [
+    '..XXX..',
+    '.X.X.X.',
+    'XXXXXXX',
+    'X..X..X',
+    'XXXXXXX',
+    '.X.X.X.',
+    '..XXX..'
+  ],
+  'C and C++': [
+    '.XXXXX.',
+    'XX...XX',
+    'XX.....',
+    'XX.....',
+    'XX.....',
+    'XX...XX',
+    '.XXXXX.'
+  ],
+  'Tools for coding agents': [
+    '...X...',
+    '.XXXXX.',
+    'X.....X',
+    'X.X.X.X',
+    'X.....X',
+    '.XXXXX.',
+    '.X...X.'
+  ]
+};
+const moreWide = new Set(['Physics', 'Runs without a window', 'The web']);
+const iconDots = (rows: string[]) => rows
+  .flatMap((row, y) => [...row].map((c, x) => `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="${c === 'X' ? 0.36 : 0.12}" class="${c === 'X' ? 'on' : 'off'}"/>`))
+  .join('');
 
 // Measured against Bevy 0.20.1. Every number is from the guide's benchmark
 // page, which gives the method, the ranges and the commands to run it again.
@@ -268,24 +357,37 @@ const crabRects = crab
           <div class="row">
             <h2 id="features-title">One crate, and what is in it.</h2>
             <div class="body">
-              <p><code>cargo add ponko</code> brings all of this, and Cargo features switch off what a game leaves out.</p>
+              <p>One crate, with each part a Cargo feature. The defaults make a windowed game with sound; switch on 3D, physics or navigation, and switch off what a game leaves out.</p>
+              <div class="code term">
+                <div class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="cargo add ponko" aria-label="Copy the command cargo add ponko">Copy</button></div>
+                <pre><code><span class="t-cmd"><span class="t-prompt">$</span> cargo add ponko</span>
+<span class="t-out"><span class="t-verb">  Adding</span> ponko v{release.stable} to dependencies</span>
+<span class="t-out">         Features:</span>
+<span class="t-out">         <span class="t-on">+</span> audio      <span class="t-on">+</span> gamepad</span>
+<span class="t-out">         <span class="t-on">+</span> inspector  <span class="t-on">+</span> window</span>
+<span class="t-out">         <span class="t-off">-</span> 3d         <span class="t-off">-</span> physics</span>
+<span class="t-out">         <span class="t-off">-</span> navmesh    <span class="t-off">-</span> steam</span>
+<span class="t-out t-dim">         and 7 more</span></code></pre>
+              </div>
             </div>
           </div>
           <ul class="tiles">
             {tiles.map((t) => (
-              <li>
+              <li class:list={{ wide: t.wide }}>
                 <a href={t.href}>
                   <Image src={t.image} alt={t.alt} widths={[480, 800]} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 400px" loading="lazy" />
-                  <h3>{t.name}</h3>
-                  <p>{t.text}</p>
-                  <span class="arrow">{t.link}</span>
+                  <div class="tile-text">
+                    <h3>{t.name}</h3>
+                    <p>{t.text}</p>
+                    <span class="arrow">{t.link}</span>
+                  </div>
                 </a>
               </li>
             ))}
           </ul>
           <ul class="more">
             {more.map(([name, text, href]) => (
-              <li><a href={href} title={text}><b>{name}</b></a></li>
+              <li class:list={{ wide: moreWide.has(name) }}><a href={href}><svg class="dots-icon" viewBox="0 0 7 7" aria-hidden="true" set:html={iconDots(moreIcons[name])} /><b>{name}</b><span>{text}</span></a></li>
             ))}
           </ul>
         </div>

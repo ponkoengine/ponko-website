@@ -1358,7 +1358,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .fine a:not(.arrow),
 .facts a,
 .row .body > p a:not(.arrow),
-.page a:not(.arrow, .pill, .card, .play) {
+.page a:not(.arrow, .pill, .card, .play, .run) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--faint);
@@ -1368,7 +1368,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .fine a:not(.arrow):hover,
 .facts a:hover,
 .row .body > p a:not(.arrow):hover,
-.page a:not(.arrow, .pill, .card, .play):hover {
+.page a:not(.arrow, .pill, .card, .play, .run):hover {
   text-decoration-color: var(--accent);
 }
 
@@ -2182,4 +2182,201 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 }
 .fine p {
   break-inside: avoid;
+}
+
+/* The crate's command, as a terminal with what Cargo prints back. */
+.term {
+  margin-top: 22px;
+}
+.term .copy {
+  border: 0;
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 3px 10px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.term .copy:hover {
+  color: var(--ink);
+}
+.term pre {
+  padding: 16px 20px;
+  white-space: pre;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.t-cmd {
+  color: var(--ink);
+}
+.t-prompt,
+.t-on {
+  color: var(--accent);
+}
+.t-verb {
+  color: light-dark(#2f7d4f, #6fd39a);
+  font-weight: 600;
+}
+.t-out {
+  color: var(--text);
+}
+.t-off,
+.t-dim {
+  color: var(--faint);
+}
+
+/* What comes in the crate: cards on a grid where every other row puts its
+   wide picture on the other side. */
+.tiles li {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--window);
+  box-shadow: var(--window-shadow);
+  transition: border-color 0.15s, transform 0.2s;
+}
+.tiles li:hover {
+  border-color: var(--faint);
+  transform: translateY(-2px);
+}
+.tiles li.wide {
+  grid-column: span 2;
+}
+.tiles img {
+  height: 220px;
+  aspect-ratio: auto;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 22px 20px;
+}
+.tiles h3 {
+  margin-top: 18px;
+}
+
+/* The rest of the crate: cards of two sizes on four columns, each with a
+   small picture in dots. A wide card lays its picture beside its words. */
+.more {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  border-top: 0;
+}
+.more li.wide {
+  grid-column: span 2;
+}
+.more a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--window);
+  box-shadow: var(--window-shadow);
+  transition: border-color 0.15s, transform 0.2s;
+}
+.more a:hover {
+  border-color: var(--faint);
+  transform: translateY(-2px);
+}
+.more li.wide a {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 26px;
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 6%, var(--window));
+}
+.dots-icon {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+}
+.more li.wide .dots-icon {
+  grid-row: 1 / span 2;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+}
+.more li.wide b {
+  align-self: end;
+  font-size: 20px;
+}
+.more li.wide span {
+  align-self: start;
+  font-size: 16px;
+}
+.dots-icon .on {
+  fill: var(--accent);
+}
+.dots-icon .off {
+  fill: var(--line);
+}
+.more b {
+  font-size: 17px;
+}
+.more span {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1000px) {
+  .tiles li.wide {
+    grid-column: auto;
+  }
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (max-width: 700px) {
+  .more {
+    gap: 12px;
+  }
+  .more a {
+    padding: 16px;
+  }
+  .dots-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 10px;
+  }
+  .more li.wide .dots-icon {
+    width: 64px;
+    height: 64px;
+  }
+  .more li.wide a {
+    column-gap: 18px;
+  }
+  .more b,
+  .more li.wide b {
+    font-size: 16px;
+  }
+  .more span,
+  .more li.wide span {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .more a,
+  .more a:hover,
+  .tiles li,
+  .tiles li:hover {
+    transition: none;
+    transform: none;
+  }
 }

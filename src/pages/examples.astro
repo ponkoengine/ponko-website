@@ -8,7 +8,7 @@ import { site } from '../site';
 const gh = site.github;
 const needWebgpu = examples.filter((e) => e.webgpu === 'required');
 ---
-<Base title="Examples · Ponko Engine" description={`Games and examples made with Ponko: two games and ${examples.length} of the engine's examples you can play in the browser, three complete games with their source, and how to run the rest.`}>
+<Base title="Examples · Ponko Engine" description={`Games and examples made with Ponko: a game and ${examples.length} of the engine's examples you can play in the browser, three complete games with their source, and how to run the rest.`}>
   <main id="main" class="page">
     <div class="wrap">
       <header class="page-head">
@@ -18,7 +18,7 @@ const needWebgpu = examples.filter((e) => e.webgpu === 'required');
 
       <section class="group" aria-labelledby="browser-title">
         <h2 id="browser-title">Play in the browser</h2>
-        <p>Both are Ponko games compiled to WebAssembly. They need a browser with WebGPU.</p>
+        <p>Wildfire is a Ponko game compiled to WebAssembly. Fire runs through a valley with the wind, and you keep it away from five villages. It needs a browser with WebGPU.</p>
         <div class="demo">
           <div class="demo-stage">
             <img src="/play/wildfire/poster.webp" alt="Wildfire: a forested valley at night with a river through it, and a wide front of fire burning through the trees toward a village" width="1200" height="750" decoding="async" />
@@ -28,11 +28,6 @@ const needWebgpu = examples.filter((e) => e.webgpu === 'required');
             </a>
           </div>
         </div>
-        <ul class="cards">
-          <li><a class="card" href="/play/wildfire/" target="_blank" rel="noopener"><b>Wildfire</b><span>A fire spreads through a valley with the wind and up the slopes. Dig firebreaks and call water bombers to keep it from five villages.</span></a></li>
-          <li><a class="card" href="/play/tide/" target="_blank" rel="noopener"><b>Tide</b><span>An older, smaller one: thousands of units on a shore, moved by one system.</span></a></li>
-          <li><a class="card" href={`${site.websiteSource}/tree/main/demo`}><b>Their source</b><span>Both games are in this website's repository, each a few files of Rust.</span></a></li>
-        </ul>
       </section>
 
       <section class="group" aria-labelledby="gallery-title">
