@@ -2232,48 +2232,111 @@ a[href^="http"]:not(.links a, .card, .play)::after,
   aspect-ratio: auto;
 }
 
-/* The rest of the crate, set as one paragraph: each name in ink, then
-   what it does. */
-.more-label {
-  margin: 72px 0 18px;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 13px;
+/* The rest of the crate, as a spec sheet: two columns of rows on fine
+   rules, a mono label, a dotted leader, and the facts. */
+.spec {
+  margin-top: 80px;
 }
-.more {
-  display: block;
-  margin: 0;
-  border-top: 0;
-  max-width: 34em;
-  color: var(--faint);
-  font-size: clamp(21px, 2.3vw, 30px);
-  line-height: 1.45;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
-}
-.more li {
-  display: inline;
-}
-.more li + li::before {
-  content: "  ";
-  white-space: pre;
-}
-.more a {
-  display: inline;
-  height: auto;
-  padding: 0;
-  border: 0;
+.spec-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
   color: var(--ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.16em;
-  text-decoration-thickness: 2px;
-  transition: text-decoration-color 0.15s, color 0.15s;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.more a:hover {
+.spec-head span:last-child {
+  color: var(--faint);
+}
+.spec-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spec-rows a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 17px 26px 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.spec-k {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+.spec-lead {
+  flex: 1 1 24px;
+  min-width: 24px;
+  border-bottom: 1px dotted var(--faint);
+  transform: translateY(-4px);
+  opacity: 0.6;
+}
+.spec-v {
+  flex: 0 1 auto;
+  color: var(--text);
+  font-size: 16px;
+  text-align: right;
+}
+.spec-v i {
+  margin: 0 7px;
   color: var(--accent);
-  text-decoration-color: currentColor;
+  font-style: normal;
+}
+.spec-go {
+  position: absolute;
+  right: 0;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.15s, transform 0.2s;
+}
+.spec-rows a:hover .spec-k {
+  color: var(--accent);
+}
+.spec-rows a:hover .spec-go {
+  opacity: 1;
+  transform: none;
+}
+/* Coming in: each row slides up a little after the one before. */
+.spec-wait .spec-rows li {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.spec-in .spec-rows li {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i) * 60ms);
+}
+@media (max-width: 1100px) {
+  .spec-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 460px) {
+  .spec-rows a {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .spec-lead {
+    display: none;
+  }
+  .spec-v {
+    flex-basis: 100%;
+    text-align: left;
+  }
 }
 
 @media (max-width: 1000px) {
