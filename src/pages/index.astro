@@ -88,7 +88,7 @@ const tiles = [
     text: 'A panel in the running game: entities, components and the time each system takes.' },
 ];
 // The rest of the crate, each with a few lines from the guide.
-const parts: { name: string; line: string; file: string; href: string; code: string }[] = [
+const parts: { name: string; line: string; file: string; href: string; code: string; cppFile?: string; cpp?: string }[] = [
   {
     name: 'Physics', line: 'Rapier bodies, joints, characters and vehicles.', file: 'physics.rs', href: '/guide/physics.html',
     code: `// The ground never moves.
@@ -103,6 +103,13 @@ ctx.world.spawn((
     RigidBody::dynamic(),
     Collider::circle(16.0).restitution(0.8),
 ));`,
+    cppFile: 'physics.cpp', cpp: `// The ground never moves.
+world.spawn(ponko::transform_at({400, 590}), ponko::fixed_body(),
+            ponko::rect_collider({800, 20}));
+// A bouncy ball: gravity and collisions move it.
+auto ball = ponko::circle_collider(16);
+ball.restitution = 0.8f;
+world.spawn(ponko::transform_at({300, 100}), ponko::dynamic_body(), ball);`,
   },
   {
     name: 'UI', line: 'Retained widgets, layout, animation and screen readers.', file: 'shop.rs', href: '/guide/ui.html',
@@ -114,6 +121,13 @@ ui.toggle(root, "Gift wrap")
     .name("gift");
 let buy = ui.button(root, "Buy selected item");
 buy.layout(UiLayout::fixed(220.0, 40.0)).enabled(false).name("buy");`,
+    cppFile: 'shop.cpp', cpp: `auto tree = ctx.ui_retained();
+auto root = tree.add_panel(ui::none, ui::fill().padding(24).gap(12));
+tree.add_label(root, "General store — choose an item", ui::fixed(400, 32));
+tree.add_toggle(root, "Gift wrap", false, ui::fixed(220, 28));
+auto buy = tree.add_button(root, "Buy selected item", ui::fixed(220, 40));
+tree.set_enabled(buy, false);
+tree.set_name(buy, "buy");`,
   },
   {
     name: 'Sound', line: 'Music, effects and 3D positioning.', file: 'audio.rs', href: '/guide/audio.html',
@@ -123,6 +137,15 @@ ctx.audio.play(hit);
 let music = ctx.audio.load("theme.ogg");
 let song = ctx.audio.play_ex(music, SoundParams { volume: 0.5, looping: true, ..Default::default() });
 ctx.audio.stop(song);`,
+    cppFile: 'audio.cpp', cpp: `const ponko::sound hit = ctx.load_sound("hit.ogg");   // OGG Vorbis, WAV, MP3 or FLAC from assets/
+ctx.play_sound(hit);
+
+const ponko::sound music = ctx.load_sound("theme.ogg");
+auto params = ponko::sound_defaults();
+params.volume = 0.5f;
+params.looping = true;
+const ponko::playing song = ctx.play_sound(music, params);
+ctx.stop_sound(song);`,
   },
   {
     name: 'Multiplayer', line: 'Lockstep, rollback, replication and dedicated servers.', file: 'arena.rs', href: '/guide/multiplayer.html',
@@ -139,6 +162,19 @@ struct Fighter {
 let server = Game::new("Arena", 800, 600)
     .replication(Replication::new().component::<Fighter>())
     .messages(NetMessages::host("0.0.0.0:7777", 16)?);`,
+    cppFile: 'arena.cpp', cpp: `struct Fighter {          // a plain struct, the same on the server and clients
+    float x = 0;
+    std::uint8_t hp = 0;
+};
+// What replicates, declared in setup on every side.
+static void declare_replication(ponko::ctx& ctx) {
+    static const std::vector<PonkoReplicatedField> fields = {
+        {"x", offsetof(Fighter, x), PONKO_REPLICATED_F32, PONKO_FIELD_RANGE, -1000, 1000, 0.01f, 0},
+        {"hp", offsetof(Fighter, hp), PONKO_REPLICATED_U8, PONKO_FIELD_BITS, 0, 0, 0, 7},
+    };
+    PonkoReplicatedComponent fighter = ctx.replicated<Fighter>("fighter", fields);
+    ctx.replication(&fighter, 1);
+}`,
   },
   {
     name: 'Saves', line: 'Scenes, prefabs, save slots and settings.', file: 'options.rs', href: '/guide/storage.html',
@@ -153,6 +189,18 @@ fn keep_options(ctx: &mut Ctx, options: &Options) {
         eprintln!("{e}"); // a full or read-only disk: the game goes on
     }
 }`,
+    cppFile: 'options.cpp', cpp: `static void keep_volume(ponko::ctx& ctx, float volume) {
+    // The old file stays whole until the new one is, then becomes the backup.
+    ctx.storage_write("volume.txt", std::to_string(volume));
+}
+
+static float saved_volume(ponko::ctx& ctx) {
+    auto text = ctx.storage_read_text("volume.txt");   // nothing on a first run
+    return text ? std::stof(*text) : 1.0f;
+}
+
+static void quick_save(ponko::ctx& ctx) { ctx.save_world("quick"); }   // saves/quick.json
+static void quick_load(ponko::ctx& ctx) { ctx.load_world("quick"); }`,
   },
   {
     name: 'Tests', line: 'The same game with no window and no GPU, at a fixed tick.', file: 'tests/fall.rs', href: '/guide/headless.html',
@@ -171,6 +219,19 @@ fn things_fall_ten_units_per_second() {
         .run_headless(60);
     let y = world.query::<&Pos>().iter().next().unwrap().0;
     assert!((y - 90.0).abs() < 1e-3);
+}`,
+    cppFile: 'tests/fall.cpp', cpp: `struct Pos { float y; };
+
+static void things_fall_ten_units_per_second() {
+    ponko::entity thing = 0;
+    auto world = ponko::game("test", 800, 600)
+        .sim_system([](ponko::ctx& ctx) {
+            const float dt = ctx.dt();
+            ctx.world().each([dt](Pos& p) { p.y -= 10 * dt; });
+        }, "fall")
+        .run_headless(60, [&](ponko::ctx& ctx) { thing = ctx.world().spawn(Pos{100}); });
+    const float y = world.get<Pos>(thing).y;
+    if (std::fabs(y - 90) > 1e-3f) { std::fprintf(stderr, "fell to %f\\n", double(y)); std::abort(); }
 }`,
   },
 ];
@@ -253,6 +314,42 @@ const code: [number, string][] = [
   [1, `        });`],
   [1, `}`],
 ];
+// The same first game in C++, step by step.
+const cppCode: [number, string][] = [
+  [1, `#include ${Q('"ponko.hpp"')}`],
+  [1, ''],
+  [1, `${S('int')} <span class="fn">main</span>() {`],
+  [3, `    ponko::texture crab{};`],
+  [3, `    ponko::vec2 position{400, 300};`],
+  [1, `    ponko::game(${Q('"My Game"')}, 800, 600)`],
+  [7, `        .system([](ponko::ctx&amp; ctx) {`],
+  [7, `            ${S('const float')} dt = ctx.dt();`],
+  [7, `            ctx.world().each([dt](ponko::transform2d&amp; t) { t.rotation += dt; });`],
+  [7, `        })`],
+  [2, `        .system([&amp;](ponko::ctx&amp; ctx) {`],
+  [2, `            ctx.clear(ponko::rgb(0.165f, 0.098f, 0.086f));`],
+  [4, `            ${S('if')} (ctx.key_down(PONKO_KEY_RIGHT)) position.x += 200 * ctx.dt();`],
+  [5, `            ${S('if')} (ctx.key_down(PONKO_KEY_LEFT))  position.x -= 200 * ctx.dt();`],
+  [3, `            ctx.draw(crab, position);`],
+  [2, `        })`],
+  [1, `        .run([&amp;](ponko::ctx&amp; ctx) {`],
+  [3, `            crab = ctx.load_texture(${Q('"crab.png"')});`],
+  [6, `            ${S('for')} (${S('int')} i = 0; i &lt; 1000; ++i) {`],
+  [6, `                ponko::vec2 at{${S('float')}(i % 40) * 20, ${S('float')}(i / 40) * 24};`],
+  [6, `                ctx.world().spawn(ponko::transform_at(at), ponko::sprite_of(crab));`],
+  [6, `            }`],
+  [1, `        });`],
+  [1, `}`],
+];
+const cppSteps = [
+  '<code>ponko::game</code> opens an 800 × 600 window. The function given to <code>run</code> is your setup: it runs once.',
+  'A system runs every frame. This one starts with <code>ctx.clear</code>, which fills the frame with one colour before anything else is drawn.',
+  '<code>load_texture</code> loads <code>assets/crab.png</code> in setup, and <code>ctx.draw</code> draws it every frame.',
+  'Hold <kbd>→</kbd> and the crab moves right at 200 pixels per second. Multiplying by <code>ctx.dt()</code> keeps that speed the same at any frame rate.',
+  'The same again for <kbd>←</kbd>.',
+  'The loop spawns a thousand entities, each with a position and a sprite. The engine draws them all for you.',
+  'Systems run in the order you add them. This one turns every entity that has a <code>ponko::transform2d</code>.',
+];
 const steps = [
   ['A window', '<code>Game::new</code> opens an 800 × 600 window. The closure given to <code>run</code> is your setup: it runs once and returns the closure that runs every frame.'],
   ['A colour', '<code>ctx.gfx.clear</code> fills each frame with one colour before anything else is drawn.'],
@@ -262,7 +359,7 @@ const steps = [
   ['Entities', '<code>spawn_batch</code> creates a thousand entities, each with a position and a sprite. The engine draws them all for you.'],
   ['A system', 'A system is a function that runs every frame. This one turns every entity that has a <code>d2::Transform</code>.'],
 ];
-const captions = steps.map(([title, text], i) => `<span class="step-n">${i + 1} / ${steps.length}</span><b>${title}.</b> ${text}`);
+const captions = steps.map(([title, text], i) => `<span class="step-n">${i + 1} / ${steps.length}</span><b>${title}.</b> <span data-lang-block="rust">${text}</span><span data-lang-block="cpp">${cppSteps[i]}</span>`);
 
 // A pixel crab for the preview.
 const crab = ['..X.......X..', '.XX.......XX.', '.X..X...X..X.', '.XXXOXXXOXXX.', '..XXXXXXXXX..', 'XXXXXXXXXXXXX', 'X.XXXXXXXXX.X', '..X.X...X.X..'];
@@ -276,6 +373,7 @@ const crabRects = crab
   socialTitle="Ponko Engine"
   socialDescription="A free, open-source Rust engine for 2D and 3D games that you write as plain code."
 >
+    <script is:inline>try { if (localStorage.getItem('ponko-lang') === 'cpp') document.documentElement.dataset.lang = 'cpp'; } catch {}</script>
     <main id="main">
       <section class="hero wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
@@ -384,8 +482,15 @@ const crabRects = crab
             <div class="code parts-code">
               {parts.map((p, i) => (
                 <div class="part" id={`part-${i}`} role="tabpanel" aria-labelledby={`part-tab-${i}`} hidden={i !== 0}>
-                  <div class="code-bar"><span>{p.file}</span><a class="arrow" href={p.href}>The guide</a></div>
-                  <Code code={p.code} lang="rust" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" />
+                  <div class="code-bar">
+                    <span><span data-lang-block="rust">{p.file}</span><span data-lang-block="cpp">{p.cppFile}</span></span>
+                    <span class="lang-switch" role="group" aria-label="Language">
+                      <button type="button" data-set-lang="rust">Rust</button><button type="button" data-set-lang="cpp">C++</button>
+                    </span>
+                  </div>
+                  <div data-lang-block="rust"><Code code={p.code} lang="rust" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" /></div>
+                  <div data-lang-block="cpp"><Code code={p.cpp!} lang="cpp" themes={{ light: ponkoPaper, dark: ponkoNight }} defaultColor="light-dark()" /></div>
+                  <a class="arrow part-guide" href={p.href}>{p.name} in the guide</a>
                 </div>
               ))}
             </div>
@@ -399,14 +504,21 @@ const crabRects = crab
           <div class="row">
             <h2 id="hello-title">Your first game, a few lines at a time.</h2>
             <div class="body">
-              <p>The program from the top of this page, grown in seven steps. The panel beside the code is a drawing of each step, not the engine running.</p>
+              <p>The program from the top of this page, grown in seven steps, in Rust or C++. The panel beside the code is a drawing of each step, not the engine running.</p>
               <p><a class="arrow" href="/guide/getting-started.html">Write it yourself in the guide</a></p>
             </div>
           </div>
           <div class="hello" id="hello-demo" role="group" aria-roledescription="walkthrough" aria-label="A first game in seven steps">
-            <div class="code" style={`--lines:${code.length}`}>
-              <div class="code-bar"><span>src/main.rs</span><span class="code-meter" aria-hidden="true"><i></i></span></div>
-              <pre><code>{code.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
+            <div class="code" style={`--lines:${Math.max(code.length, cppCode.length)}`}>
+              <div class="code-bar">
+                <span><span data-lang-block="rust">src/main.rs</span><span data-lang-block="cpp">main.cpp</span></span>
+                <span class="lang-switch" role="group" aria-label="Language">
+                  <button type="button" data-set-lang="rust">Rust</button><button type="button" data-set-lang="cpp">C++</button>
+                </span>
+                <span class="code-meter" aria-hidden="true"><i></i></span>
+              </div>
+              <pre data-lang-block="rust"><code>{code.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
+              <pre data-lang-block="cpp"><code>{cppCode.map(([step, line]) => <span class="ln" data-step={step} hidden={step > 1} set:html={line || ' '} />)}</code></pre>
             </div>
             <div class="game">
               <div class="game-bar"><span>My Game</span><span>800 × 600</span></div>
@@ -574,24 +686,35 @@ const crabRects = crab
       const helloEl = document.querySelector<HTMLElement>('#hello-demo');
       if (helloEl) hello(helloEl, still);
 
-      // The language tabs over the first program.
+      // One language for every code block on the page, Rust or C++,
+      // remembered between visits.
       const tabs = [...document.querySelectorAll<HTMLButtonElement>('#hero-code [role="tab"]')];
-      const pick = (tab: HTMLButtonElement) => {
+      const langOf = (tab: HTMLButtonElement) => (tab.id === 'tab-cpp' ? 'cpp' : 'rust');
+      const setLang = (lang: string, remember = true) => {
+        document.documentElement.dataset.lang = lang;
         for (const t of tabs) {
-          const on = t === tab;
+          const on = langOf(t) === lang;
           t.setAttribute('aria-selected', String(on));
           t.tabIndex = on ? 0 : -1;
           document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
         }
+        document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+        if (remember) try { localStorage.setItem('ponko-lang', lang); } catch {}
       };
+      let saved: string | null = null;
+      try { saved = localStorage.getItem('ponko-lang'); } catch {}
+      setLang(saved === 'cpp' ? 'cpp' : 'rust', false);
       tabs.forEach((tab, i) => {
-        tab.addEventListener('click', () => pick(tab));
+        tab.addEventListener('click', () => setLang(langOf(tab)));
         tab.addEventListener('keydown', (e) => {
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
           const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-          pick(next);
+          setLang(langOf(next));
           next.focus();
         });
       });
+      document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) =>
+        b.addEventListener('click', () => setLang(b.dataset.setLang!)));
     </script>
 </Base>

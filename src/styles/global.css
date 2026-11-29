@@ -1375,28 +1375,34 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 /* The first program: two languages in one frame. Both panels sit in the
    same grid cell, so the frame keeps the taller one's height. */
 .hero-code .code-bar {
-  padding-left: 8px;
+  padding-left: 10px;
 }
+/* The hero's tabs look like every other language switch on the page. */
 .tabs {
-  display: flex;
-  gap: 2px;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
 }
 .tabs button {
-  height: 28px;
-  padding: 0 12px;
+  height: auto;
+  padding: 3px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: none;
   color: var(--muted);
   font: inherit;
   cursor: pointer;
 }
-.tabs button:hover {
+.tabs button:hover,
+.lang-switch button:hover {
   color: var(--ink);
 }
-.tabs button[aria-selected="true"] {
-  background: var(--raised);
-  color: var(--ink);
+.tabs button[aria-selected="true"],
+.tabs button[aria-selected="true"]:hover,
+.lang-switch button[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: #fff;
 }
 .panels {
   display: grid;
@@ -2298,6 +2304,39 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .parts-code .code-bar .arrow {
   font-family: var(--sans, inherit);
   font-size: 13px;
+}
+/* Rust or C++: one choice for every code block on the page. */
+:root:not([data-lang="cpp"]) [data-lang-block="cpp"],
+:root[data-lang="cpp"] [data-lang-block="rust"] {
+  display: none;
+}
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+.lang-switch button {
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  padding: 3px 10px;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+.hello .code-bar .lang-switch {
+  margin-left: auto;
+  margin-right: 16px;
+}
+.part-guide {
+  display: inline-block;
+  margin: 0 20px 18px;
+  font-size: 14px;
 }
 .parts-more {
   max-width: 46em;
