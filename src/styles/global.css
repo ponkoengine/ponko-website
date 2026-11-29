@@ -2395,3 +2395,20 @@ a[href^="http"]:not(.links a, .card, .play)::after,
   }
 }
 
+
+/* Firefox, on Windows above all, redraws a backdrop blur on every frame of
+   a scroll, and that is most of what makes the page slow there. It gets a
+   solid bar instead. */
+@supports (-moz-appearance: none) {
+  .top.solid .top-row,
+  .top.open .top-row {
+    background-color: var(--panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The crowd only spins while the walkthrough is on screen. */
+.hello.away .crowd i {
+  animation-play-state: paused;
+}
