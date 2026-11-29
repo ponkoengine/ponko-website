@@ -481,22 +481,22 @@ span.pager-step:last-child::after {
 
 /* A post's hero: the words over the post's picture in dots. The picture
    sits to the right and fades out towards the words and the text below.
-   On paper it has no frame: the picture, in the paper version of the
-   post's palette, is printed straight on the page and fades into it, with
-   no glow. In ink it is a dark screen with the post's colours. */
+   On paper it is a window: white, with the picture in the paper version of
+   the post's palette, and no glow. In ink it is a dark screen with the post's colours. */
 .post-hero {
   --inset: 12px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin: 84px var(--inset) 24px;
-  border: 1px solid transparent;
+  margin: 84px var(--inset) 64px;
+  border: 1px solid var(--line);
   border-radius: 28px;
+  background: var(--window);
+  box-shadow: var(--window-shadow);
 }
 :root[data-theme="dark"] .post-hero {
-  margin-bottom: 56px;
-  border-color: var(--line);
   background: var(--night);
+  box-shadow: none;
 }
 :root:not([data-theme="dark"]) .post-hero .dot-glow {
   display: none;
@@ -529,7 +529,7 @@ span.pager-step:last-child::after {
   z-index: -1;
   top: 0;
   right: 0;
-  width: min(1100px, 78%);
+  width: min(1000px, 64%);
   height: 100%;
   opacity: 0.7;
   -webkit-mask-image: radial-gradient(75% 80% at 72% 40%, #000 25%, transparent 75%), linear-gradient(#000 45%, transparent 90%);
@@ -538,45 +538,8 @@ span.pager-step:last-child::after {
   mask-composite: intersect;
 }
 .post-hero .post-hero-grid {
-  padding-top: 84px;
-  padding-bottom: 120px;
-}
-/* On paper the words and the picture share a grid, the picture in its own
-   column so it never runs under the words, and the whole grid of dots is
-   shown, fading only at its edges. */
-:root:not([data-theme="dark"]) .post-hero {
-  overflow: visible;
-  margin-inline: 0;
-  border: 0;
-}
-:root:not([data-theme="dark"]) .post-hero .wrap {
-  max-width: calc(var(--wrap) + var(--gutter) * 2);
-  padding: 0 var(--gutter);
-}
-:root:not([data-theme="dark"]) .post-hero .post-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 56px;
-  align-items: center;
-  padding-bottom: 64px;
-}
-:root:not([data-theme="dark"]) .post-hero .post-hero-art {
-  position: relative;
-  z-index: auto;
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 72 / 40;
-  opacity: 1;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-:root:not([data-theme="dark"]) .post-hero .post-head {
-  grid-column: 1;
-  grid-row: 1;
+  padding-top: 72px;
+  padding-bottom: 72px;
 }
 .post-head {
   max-width: var(--measure);
@@ -1138,42 +1101,28 @@ span.pager-step:last-child::after {
   .post-hero {
     --inset: 8px;
     margin-top: 76px;
-    margin-bottom: 36px;
+    margin-bottom: 40px;
     border-radius: 20px;
   }
-  :root:not([data-theme="dark"]) .post-hero {
-    margin-bottom: 8px;
-  }
-  :root:not([data-theme="dark"]) .post-hero .post-hero-grid {
-    padding-bottom: 40px;
+  .post-hero .wrap {
+    padding: 0 22px;
   }
   .post-hero .post-hero-grid {
-    padding-top: 48px;
-    padding-bottom: 72px;
+    padding-top: 40px;
+    padding-bottom: 40px;
   }
   .post-hero .post-hero-art {
     width: 100%;
     height: 70%;
     opacity: 0.45;
   }
-  /* On paper the grid of dots goes under the words. */
-  :root:not([data-theme="dark"]) .post-hero .post-hero-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-  :root:not([data-theme="dark"]) .post-hero .post-hero-art,
-  :root:not([data-theme="dark"]) .post-hero .post-head {
-    grid-column: 1;
-  }
   :root:not([data-theme="dark"]) .post-hero .post-hero-art {
-    grid-row: 2;
-    width: 100%;
-    height: auto;
-    max-width: 560px;
-    opacity: 1;
-  }
-  :root:not([data-theme="dark"]) .post-hero .post-head {
-    grid-row: 1;
+    left: auto;
+    width: 75%;
+    height: 45%;
+    opacity: 0.45;
+    -webkit-mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
+    mask-image: radial-gradient(90% 80% at 70% 30%, #000 20%, transparent 75%), linear-gradient(#000 40%, transparent 90%);
   }
   .lead-post {
     grid-template-columns: 1fr;
