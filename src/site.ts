@@ -13,13 +13,13 @@ export const site = {
 // The release the site describes. Change these four lines when a release
 // goes out: the home page, the Learn page and the install lines read them.
 export const release = {
-  version: '0.2.0-rc.1',
+  version: '0.2.0',
   /** The day the version was published on crates.io. */
-  date: '2026-11-28',
+  date: '2026-12-07',
   /** What `cargo add ponko` installs without a version. */
-  stable: '0.1.0',
+  stable: '0.2.0',
   /** The command that installs the version above. */
-  install: 'cargo add ponko@0.2.0-rc.1',
+  install: 'cargo add ponko',
 };
 
 /** The header's links, also used by the footer and the phone menu. */
