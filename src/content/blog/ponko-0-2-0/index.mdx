@@ -1,0 +1,372 @@
+---
+title: "Ponko 0.2"
+description: Ponko 0.2.0 is out. An editor, game states, a hierarchy, plugins, crowds, multiplayer, packaging and three reference games, with what we checked before tagging it and what we didn't.
+date: 2026-12-07
+authors: ["Leon Mamić"]
+tags: [Release, ECS, Rendering, Multiplayer, Tools]
+art: { palette: boreal, shape: aurora }
+draft: false
+---
+
+import shardGrove from './shard-grove.jpg';
+
+Ponko 0.2.0 is [on crates.io](https://crates.io/crates/ponko/0.2.0), 24 days
+and 1,072 commits after 0.1.0. It has commits from two people. Thanks to
+[@damix00](https://github.com/damix00), whose runs on Windows and in Safari
+found a good share of the bugs fixed along the way.
+
+Ponko is a 2D and 3D game engine written in Rust, with a C and C++ API on
+top. Start with [the guide](/guide/), browse
+[the source](https://github.com/ponkoengine/ponko), or open one of
+[the examples](https://examples.ponko.dev/) in your browser. It's free and
+open source, under the MIT or Apache 2.0 license, whichever you prefer.
+
+Coming from 0.1? [Migrating from 0.1 to 0.2](/guide/migrating-to-0.2.html)
+shows every breaking change with the code before and after.
+
+<Stats>
+  <Stat value="1,072">commits since 0.1.0</Stat>
+  <Stat value="1,466">changes in the release notes</Stat>
+  <Stat value="57">breaking changes, each with a migration</Stat>
+  <Stat value="3">reference games in the guide</Stat>
+</Stats>
+
+```sh
+cargo add ponko
+```
+
+## Highlights
+
+0.1 was a fast 2D and 3D core. 0.2 adds what a game needs around that core
+before anyone can play it: a way to build levels, a way to structure a game,
+menus, other players, and a download at the end. The short path hasn't
+moved: `Game::new()`, a few systems and `.run()`.
+
+- **The editor:** `ponko editor` opens your game as a level editor for 2D
+  and 3D scenes and prefabs, with undo.
+- **Game states:** title, playing and paused are an `enum`, and systems say
+  which states they run in.
+- **The entity hierarchy:** parents and children, in order, with one set of
+  methods to edit and walk the tree.
+- **Plugins:** a crate can add systems, components, assets and UI to a game
+  it has never seen.
+- **Crowds:** thousands of animated characters in a handful of draw calls.
+- **Multiplayer:** rollback, replication, client prediction, dedicated
+  servers, a lobby server, WebRTC and Steam.
+- **Shipping:** `ponko new` starts a project and `ponko package` turns it
+  into the file a player downloads.
+- **More platforms:** iOS, Android, threads on the web, and WebGPU first in
+  the browser.
+
+The [release notes](/guide/release-0.2.html) list everything, area by area.
+This post walks through the parts you're most likely to touch first.
+
+<Figure src={shardGrove} alt="A character walks across a walled stone yard toward a red crab, with a health, shard and pulse readout in the corner" caption="Shard Grove, the 3D reference game: a glTF level, skinned characters, enemies on a navigation mesh, menus and saves." wide />
+
+## The Editor
+
+Authors: [@cacheleon](https://github.com/cacheleon) · PRs: [#621](https://github.com/ponkoengine/ponko/pull/621)
+
+In 0.1 a level was code, or a JSON file you wrote by hand. Moving a crate
+two metres to the left meant changing a number and running the game again.
+
+Now the game itself opens in edit mode:
+
+```sh
+ponko editor                          # the game in this folder
+ponko editor games/yard --open levels/one.json
+```
+
+The window becomes a level editor: a scene tree on the left, the selected
+entity's components on the right, and the world in the middle with gizmos to
+move, turn and scale things. Every change can be undone. It edits 2D and 3D
+scenes and prefabs, and places glTF scenes.
+
+The editor runs _inside_ your game on purpose. Your own components, your own
+shaders and your own setup code are all there, so what you see while editing
+is what the game draws. [The editor chapter](/guide/editor.html) explains
+the trade-off and lists what it can't do yet.
+
+## Game States
+
+Authors: [@cacheleon](https://github.com/cacheleon)
+
+Most games have screens: a title, the game, a pause menu over it. In 0.1 you
+kept a variable and put an `if` at the top of every system. It worked until
+the third screen.
+
+A state machine is now part of the engine. The states are your own `enum`:
+
+```rust
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+enum Screen { Title, Playing, Paused }
+
+Game::new("States", 800, 600)
+    .state(Screen::Title)
+    .on_enter(Screen::Playing, |ctx: &mut Ctx| {
+        ctx.world.insert_resource(Score::default())
+    })
+    // Runs only while playing, not under the pause menu.
+    .add(Phase::AfterPhysics, play.run_if(in_state(Screen::Playing)))
+    .run(setup);
+```
+
+`ctx.set_state`, `ctx.push_state` and `ctx.pop_state` _ask_ for a change.
+It applies between simulation ticks, so every system in a tick sees the same
+state, and a rollback or a replay sees the same thing a live game did. A
+game can have several machines of different types: the screen, the music, a
+tutorial's step.
+
+Coin Dash and Ember Hop both use it for their title, play, pause and end
+screens. [Game states](/guide/states.html) has the rest.
+
+## The Entity Hierarchy
+
+Authors: [@cacheleon](https://github.com/cacheleon)
+
+A body with an arm and a hand on the arm; a cart with its wheels. 0.1 had
+attachments, which made one entity follow another, but nothing kept track of
+a parent's children or let you remove a whole subtree.
+
+```rust
+let body = world.spawn((d2::Transform::at(vec2(10.0, 0.0)),));
+let arm = world.spawn((d2::Transform::at(vec2(12.0, 0.0)),));
+let hand = world.spawn((d2::Transform::at(vec2(14.0, 0.0)),));
+world.set_parent(arm, body)?; // keeps it where it is
+world.set_parent(hand, arm)?;
+
+world.get_mut::<d2::Transform>(body).unwrap().position.y = 5.0;
+world.update_hierarchy();
+// The hand moved with the body, and one call removes all three.
+assert_eq!(world.despawn_recursive(body), 3);
+```
+
+`set_parent` never moves the child: its offset is wherever it already is in
+the parent's space. Prefabs hold children now too, which is how Ember Hop's
+levels are put together. See [The entity hierarchy](/guide/hierarchy.html).
+
+## Plugins
+
+Authors: [@cacheleon](https://github.com/cacheleon)
+
+A weather system or a debug overlay shouldn't have to live in the engine to
+be shared. A `Plugin` is now how a crate extends a game it has never seen.
+It goes through the same public builder and `Ctx` a game uses, so there is
+no second API to learn:
+
+```rust
+struct Vehicles;
+
+impl Plugin for Vehicles {
+    fn build(&self, game: Game) -> Game {
+        game.add(Phase::BeforePhysics, steer)
+    }
+    fn dependencies(&self) -> Vec<&str> {
+        vec![std::any::type_name::<Physics>()]
+    }
+}
+```
+
+Dependencies are explicit, and a missing one stops the game at startup with
+a message naming what to add first. `ponko new --plugin` makes a crate to
+start from. The engine's tests build that crate as a separate project
+outside the workspace, so we know it compiles against the public API alone.
+
+<Callout type="warning" title="Breaking change">
+  Adding a plugin with the same name twice now makes the game fail to start,
+  instead of running its `build` twice. Give each instance its own name if
+  you mean to add a type more than once.
+</Callout>
+
+## Crowds
+
+Authors: [@cacheleon](https://github.com/cacheleon)
+
+A stadium or an army is thousands of characters that share a skeleton, a few
+meshes and a few clips. As entities, each one is posed on the CPU and drawn
+on its own: 10,000 of them take about 20,000 draw calls.
+
+A crowd draws them in a handful. Its clips are baked once, every vertex is
+skinned in the vertex shader from the bake, and each character's clip keeps
+playing between updates. A crowd that only stands and cheers uploads nothing
+at all.
+
+There's a trade-off, and it's a real one. A character in a crowd has no
+animation state machine, no IK, nothing attached to its joints and no
+physics. Keep the hero an entity, and make the audience a crowd.
+
+Run the `crowd` example to see a plaza of 10,000 people:
+
+```sh
+cargo run --example crowd --features 3d
+```
+
+[Crowds](/guide/crowds.html) covers baking, levels of detail and memory.
+
+## Multiplayer
+
+Authors: [@cacheleon](https://github.com/cacheleon)
+
+0.1 had lockstep networking and not much else. 0.2 covers the usual ways a
+game goes online, and you pick the one that fits:
+
+- **[Rollback](/guide/multiplayer.html)** for fighting games and anything
+  where input delay is felt.
+- **[Replication](/guide/replication.html)** with client prediction, for
+  games with a server that owns the world.
+- **[Dedicated servers](/guide/servers.html)**, which are your game run
+  headless.
+- **A reference [lobby server](/guide/lobby.html)** with relay,
+  **[WebRTC](/guide/webrtc.html)** for browsers, and Steam Networking
+  Sockets with [Steam services](/guide/steam.html).
+
+Loaders and network hosts were also hardened against hostile files and
+packets; [the security chapter](/guide/security.html) says what was tested
+and how.
+
+## From `ponko new` to a Download
+
+Authors: [@cacheleon](https://github.com/cacheleon) · PRs: [#446](https://github.com/ponkoengine/ponko/pull/446), [#599](https://github.com/ponkoengine/ponko/pull/599), [#633](https://github.com/ponkoengine/ponko/pull/633)
+
+A game isn't finished until someone else can run it. Two commands cover the
+two ends:
+
+```sh
+cargo install ponko_cli
+ponko new my-game             # a project from a 2D, 3D or headless template
+cd my-game
+ponko package                 # for this computer: zip, app in a dmg, or tar.gz
+ponko package --web           # a folder to put on any static web host
+```
+
+`ponko package` builds the game in release, packs its assets into one file,
+collects the license notices of every library linked into it, and then
+starts the packaged copy once to check it runs. It also builds for
+[iOS](/guide/ios.html) and [Android](/guide/android.html).
+
+<Video src="/blog/ember-hop-0-2.mp4" poster="/blog/ember-hop-0-2.jpg" caption="Ember Hop, the second reference game: two cave levels from the Tiled editor, with physics, prefabs, particles and saves." wide />
+
+The three reference games are there to copy from. [Coin Dash](/guide/packaging.html)
+is the smallest finished game, [Ember Hop](/guide/ember-hop.html) is a 2D
+platformer, and [Shard Grove](/guide/shard-grove.html) is the 3D one.
+
+## What Changed Since RC 1
+
+[RC 1](/blog/ponko-0-2-0-rc-1/) went out on 28 November. 0.2.0 is that
+candidate plus the fixes below, and nothing else.
+
+- **Safari on WebGPU:** frames are held back while the browser compiles
+  shaders, which stops some 3D scenes freezing right after they start
+  ([#819](https://github.com/ponkoengine/ponko/pull/819)).
+- **3D navigation:** a `NavAgent3D` no longer stops at the seam between two
+  navigation tiles ([#816](https://github.com/ponkoengine/ponko/pull/816)).
+- **Custom 3D passes:** a scene that empties gives its last frame's passes
+  back, and a frame with passes but no geometry still runs them
+  ([#836](https://github.com/ponkoengine/ponko/pull/836), [#854](https://github.com/ponkoengine/ponko/pull/854)).
+- **Networking on Windows:** polling a lobby or server that isn't running
+  returned an error on every poll. Windows reports an earlier send to a
+  closed port that way; macOS and Linux drop it
+  ([#893](https://github.com/ponkoengine/ponko/pull/893)).
+- **GPU light baking on Direct3D 12:** with AMD's driver, shadow rays missed
+  what they should have hit and a closed room baked about three times too
+  bright. Direct3D 12 and Vulkan now give identical bakes
+  ([#919](https://github.com/ponkoengine/ponko/pull/919)).
+
+The last two were found the night before the tag, by running the full list
+of checks on a Windows machine. That's the argument for running it.
+
+## What We Checked
+
+We said [the next release waits for proof, not
+features](/blog/fewer-releases-better-ones/). Here's the proof we have, and
+where it stops.
+
+- **macOS** (Apple M4 Max, Metal): the list of checks on the release branch.
+  85 steps passed and 1 failed: the 3D page of the WebGPU browser check
+  stalled while the machine was heavily loaded, and passed when run alone.
+- **Windows** (Windows 11, Ryzen 5 3600, Radeon RX Vega): the list of checks
+  on the release branch. 87 steps passed and 6 failed, from five causes. All
+  five are fixed in 0.2.0; two were real bugs (above) and three were tests
+  with assumptions that only held on macOS. The details are in
+  [the release tracker](https://github.com/ponkoengine/ponko/issues/528).
+- **Linux:** not checked on real hardware for this release.
+
+We also cut two corners, and you should know which. The candidate's rule was
+one more week without a regression and a second candidate if anything
+changed. We released without that second candidate. And there are no
+four-hour soak runs and no test-coverage figure for this exact revision.
+
+Because only macOS and Windows have a recorded run, no chapter of the guide
+is marked "proven" in 0.2.0. The chapters that would be are marked
+"tested" until a Linux record lands.
+
+## Known Limitations
+
+- **Linux has no recorded run on real graphics hardware**
+  ([#500](https://github.com/ponkoengine/ponko/issues/500)). A first run in
+  a container, after the tag, found five bugs; their fixes are on `main` and
+  ship in 0.2.1.
+- **Render tests on NVIDIA cards** still have open failures on Windows
+  ([#497](https://github.com/ponkoengine/ponko/issues/497), [#788](https://github.com/ponkoengine/ponko/issues/788)).
+- **On Direct3D 12, shaders compile slowly** at startup unless
+  `dxcompiler.dll` is next to the game; `ponko package` puts it there
+  ([#678](https://github.com/ponkoengine/ponko/issues/678)).
+- **Nobody new has followed the guide end to end** while we watched
+  ([#505](https://github.com/ponkoengine/ponko/issues/505)). If you get
+  stuck, that's a bug in the guide, and we'd like to hear where.
+- **The C library downloads** for Linux and for Windows on Arm aren't on the
+  release page yet.
+
+## What's Next
+
+0.2.1 comes from `main`, and it only adds: nothing 0.2.0 has changes shape.
+Already merged there are a world origin and streamed terrain for very large
+3D worlds, steering wheels and force feedback, and a full-window HUD that no
+longer hides the game behind it.
+
+0.3.0 removes the names 0.2.0 deprecated
+([#485](https://github.com/ponkoengine/ponko/issues/485)), so if 0.2 gives
+you a deprecation warning, the fix it suggests is worth taking now.
+
+## Downloads
+
+<Steps>
+
+1. **In an existing project:**
+
+   ```sh
+   cargo add ponko
+   ```
+
+   Add `--features 3d` for 3D. A project on RC 1 moves to 0.2.0 with
+   `cargo update`.
+
+2. **For a new project:**
+
+   ```sh
+   cargo install ponko_cli --locked
+   ponko new my-game
+   ```
+
+3. **From C or C++:** the C library for macOS (Apple Silicon and Intel) and
+   Windows (x86_64) is on the
+   [GitHub release](https://github.com/ponkoengine/ponko/releases/tag/v0.2.0),
+   with checksums.
+
+</Steps>
+
+0.2.0 is built from commit
+[`0fad9a76`](https://github.com/ponkoengine/ponko/commit/0fad9a7672858633ab1547403947577fde790f63),
+tagged `v0.2.0`.
+
+## Thanks
+
+Thanks again to [@damix00](https://github.com/damix00) for the Windows and
+Safari work, and to everyone who tried the candidate and told us what
+happened.
+
+The [CHANGELOG](https://github.com/ponkoengine/ponko/blob/v0.2.0/CHANGELOG.md)
+has every change since 0.1.0, and the
+[migration guide](/guide/migrating-to-0.2.html) has every breaking one with
+its fix. If you make something with 0.2, we'd love to see it in
+[Discussions](https://github.com/ponkoengine/ponko/discussions/910).
