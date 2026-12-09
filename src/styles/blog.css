@@ -567,6 +567,8 @@ span.pager-step:last-child::after {
 .post-head .post-meta > * {
   display: inline-flex;
   align-items: center;
+  /* A flex box drops the space in "Updated <time>": put it back. */
+  column-gap: 0.3em;
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
