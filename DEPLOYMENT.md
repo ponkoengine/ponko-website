@@ -24,8 +24,8 @@ locally before opening a pull request.
 
 ## Guide updates from the engine
 
-Each full build resolves public engine `main` once and records the exact SHA in
-`/build-info.json`. For a reproducible rebuild, set `PONKO_REVISION` to a full
+Each full build resolves public engine `main` once and records the exact SHA,
+with the Python version the guide was built with, in `/build-info.json`. For a reproducible rebuild, set `PONKO_REVISION` to a full
 40-character engine commit SHA in the build environment. mdBook is pinned to
 0.5.4; its downloaded release binary is verified against GitHub's SHA-256 digest.
 
@@ -59,7 +59,9 @@ WebGPU and says so on browsers without it.
 Use Node 26.13.0 and `npm ci`. `npm run dev` runs the Astro homepage. Run
 `npm run build && npm run check` for the complete site, including the guide;
 `npm run preview` serves that production build. The full build needs internet
-access and `tar`, downloads only public engine content, and caches downloads
+access, `tar` and Python 3.11 or newer (the engine's mdBook preprocessors
+run as `python3`; the build finds a newer `python3.1x` when `python3` is
+older, and stops when there is none), downloads only public engine content, and caches downloads
 in ignored `.cache/`. It never reads private sibling repositories.
 
 `npm run build:site` builds only Astro (the home page and the blog) for rapid
