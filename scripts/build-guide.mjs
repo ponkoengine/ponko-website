@@ -6,12 +6,14 @@ import {
   rm,
   readdir,
   copyFile,
+  symlink,
 } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { delimiter, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { fetchBytes, parseMainRef } from "./fetch.mjs";
 import { engineVersions, rewriteApiLinks } from "./api-links.mjs";
+import { findPython } from "./python.mjs";
 
 // Only fetch the public engine. Never read sibling checkouts during a deployment.
 const cache = resolve(".cache");
@@ -83,6 +85,24 @@ try {
   execFileSync("tar", ["-xzf", archive, "-C", binDir]);
   await chmod(bin, 0o755);
 }
+// The book's preprocessors run as `python3`. The guide-note one, which puts
+// "Which version?" under every chapter title, needs Python 3.11 (`tomllib`)
+// and is optional in book.toml, so an older python3 would quietly drop the
+// note. Find a new enough Python and put it first on mdBook's PATH as
+// `python3`; stop the build when there is none.
+const python = findPython();
+if (!python)
+  throw new Error(
+    "The guide's version note needs Python 3.11 or newer, and none of python3, python3.14 to python3.11 or python on PATH is: install one",
+  );
+const pythonPath = execFileSync(python.command, ["-c", "import sys; print(sys.executable)"], {
+  encoding: "utf8",
+}).trim();
+const pythonDir = resolve(cache, "python-bin");
+await rm(pythonDir, { recursive: true, force: true });
+await mkdir(pythonDir, { recursive: true });
+await symlink(pythonPath, resolve(pythonDir, "python3"));
+console.log(`Guide preprocessors use Python ${python.version} (${pythonPath})`);
 // Legacy Pages demos were retired. Keep this deployment honest about availability.
 const webChapter = resolve(source, "book/src/web.md");
 const originalWebChapter = await readFile(webChapter, "utf8");
@@ -101,6 +121,7 @@ try {
       stdio: "inherit",
       env: {
         ...process.env,
+        PATH: `${pythonDir}${delimiter}${process.env.PATH ?? ""}`,
         MDBOOK_OUTPUT__HTML__SITE_URL: "/guide/",
         // Paper by default, like the site, whatever the system prefers. The
         // guide's own theme button still offers the dark ones.
@@ -112,6 +133,11 @@ try {
 } finally {
   await writeFile(webChapter, originalWebChapter);
 }
+// The note is the guide's only statement of which release it documents.
+if (!(await readFile("dist/guide/index.html", "utf8")).includes("Which version?"))
+  throw new Error(
+    "The guide was built without its version note: see the guide-note error above",
+  );
 // The site's look: the panda favicon and a warm theme over mdBook's own.
 // mdBook names its favicons favicon[-hash].svg/png; replace whichever it wrote.
 for (const name of await readdir("dist/guide")) {
@@ -138,7 +164,11 @@ for (const name of await readdir("dist/guide")) {
 }
 await writeFile(
   "dist/build-info.json",
-  JSON.stringify({ engineRevision: revision, mdbook: version }, null, 2) + "\n",
+  JSON.stringify(
+    { engineRevision: revision, mdbook: version, python: python.version },
+    null,
+    2,
+  ) + "\n",
 );
 // Cloudflare Pages free plan limits each asset to 25 MiB.
 async function check(directory) {
