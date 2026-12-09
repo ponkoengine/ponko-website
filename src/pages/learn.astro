@@ -57,7 +57,7 @@ const groups: { title: string; text?: string; links: Link[] }[] = [
     <div class="wrap">
       <header class="page-head">
         <h1>Learn</h1>
-        <p>Everything written about using Ponko, in the order a newcomer needs it. This describes version {release.version}; until 0.2.0 is released, <code>cargo add ponko</code> without a version installs {release.stable}.</p>
+        <p>Everything written about using Ponko, in the order a newcomer needs it. This describes version {release.version}{release.version === release.stable ? <Fragment>, which is what <code>cargo add ponko</code> installs.</Fragment> : <Fragment>; until it is released, <code>cargo add ponko</code> without a version installs {release.stable}.</Fragment>}</p>
         <Install />
       </header>
       {groups.map((g) => (

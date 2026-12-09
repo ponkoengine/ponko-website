@@ -12,7 +12,7 @@
   --ink: light-dark(#1a1512, #f5f3ee);
   --text: light-dark(#3b322c, #cdd0d6);
   --muted: light-dark(#6c6059, #8a909b);
-  --faint: light-dark(#857970, #6b7280);
+  --faint: light-dark(#766a61, #80868f);
   --line: light-dark(#ddd3c5, #23272f);
   --accent: light-dark(#c2410c, #ff6a2b);
   --accent-dark: light-dark(#a8370a, #e2551b);
@@ -1103,7 +1103,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
   gap: 8px;
   font-size: 16px;
 }
-.foot-col h3 {
+.foot-col h2 {
   margin-bottom: 6px;
   color: var(--muted);
   font-size: 15px;
