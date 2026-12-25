@@ -50,7 +50,7 @@ version control.
   <Stat value="90.2%">of lines covered by tests</Stat>
 </Stats>
 
-Coming from 0.1? [Migrating from 0.1 to 0.2](/guide/migrating-to-0.2.html)
+Coming from 0.1? [Migrating from 0.1 to 0.2](https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/migrating-to-0.2.md)
 shows every breaking change with the code before and after. Or jump straight
 to [Downloads](#downloads).
 
@@ -64,7 +64,7 @@ stays the same: `Game::new()`, a few systems and `.run()`. Here are some of
 the highlights:
 
 - **The editor:** `ponko editor` edits 2D and 3D scenes and prefabs, with
-  undo, an asset panel and glTF scenes ([guide](/guide/editor.html)).
+  undo, an asset panel and glTF scenes ([guide](/guide/new-editor.html)).
 - **Game structure:** an [entity hierarchy](/guide/hierarchy.html),
   [game states](/guide/states.html), component hooks, required components
   and [plugins](/guide/plugins.html) for other people's crates.
@@ -85,7 +85,7 @@ the highlights:
 - **Shipping:** `ponko new` and `ponko package`, crash reports with native
   backtraces, mods, and error messages that tell you the fix.
 
-The [release notes](/guide/release-0.2.html) cover all of it, area by area,
+The [release notes](https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/release-0.2.md) cover all of it, area by area,
 each linked to its chapter in the guide. Then there are two tutorials, a
 cookbook of fifty recipes, [Coming from Bevy](/guide/from-bevy.html) and
 three reference games to learn from.
@@ -122,7 +122,7 @@ there's no blocking version, and a game behaves the same everywhere.
 
 Two things to know. Read a handful of values, not the whole grid: add the
 grid up in a second compute pass first, as
-[the guide](/guide/3d.html) shows. And keep readback values out of
+[the guide](/guide/3d-shaders.html#reading-compute-results-on-the-cpu) shows. And keep readback values out of
 deterministic simulation, since GPUs round differently. They're for visuals,
 UI and single-player rules, not for rollback or lockstep.
 
@@ -254,5 +254,5 @@ don't have makes it better. Special thanks to
 [@damix00](https://github.com/damix00), whose Windows and Safari runs this
 week found and fixed several of the problems above.
 
-The [migration guide](/guide/migrating-to-0.2.html) has every breaking
+The [migration guide](https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/migrating-to-0.2.md) has every breaking
 change with its fix. See you at 0.2.0!
