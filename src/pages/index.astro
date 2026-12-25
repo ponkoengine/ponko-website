@@ -71,10 +71,10 @@ const tiles = [
   { name: '2D', wide: true, image: emberHop, href: '/guide/drawing.html', link: 'Drawing in 2D',
     alt: 'A platformer level drawn with tiles, sprites, lights and text',
     text: 'Sprites, sprite sheets, Tiled tilemaps, text, particles and a camera.' },
-  { name: '3D', image: lights, href: '/guide/3d.html', link: 'Meshes, materials and the sun',
+  { name: '3D', image: lights, href: '/guide/3d.html', link: 'The first scene in 3D',
     alt: 'A dark floor of small cubes lit by dozens of coloured point lights',
     text: 'PBR meshes, glTF, skeletal animation, shadows, terrain and water, on wgpu.' },
-  { name: 'Your own shaders', image: shaders, href: '/guide/3d.html', link: 'Custom materials',
+  { name: 'Your own shaders', image: shaders, href: '/guide/3d-shaders.html', link: 'Shaders of your own',
     alt: 'A pond with waves, a field of grass blades and a checkered ball, each drawn by its own shader',
     text: 'A material is a WGSL file you can open and change.' },
   { name: 'Many entities', wide: true, image: battle, href: '/guide/ecs.html', link: 'Entities, components, queries',
@@ -610,7 +610,7 @@ const crabRects = crab
             </div>
             <div class="body">
               <dl class="facts">
-                <div><dt>Version</dt><dd>{release.version}, released {released}. Until 0.2.0 is out, <code>cargo add ponko</code> without a version installs {release.stable}. A release can break the API, and lists every break (<a href="/guide/migrating-to-0.2.html">from 0.1 to 0.2</a>).</dd></div>
+                <div><dt>Version</dt><dd>{release.version}, released {released}. Until 0.2.0 is out, <code>cargo add ponko</code> without a version installs {release.stable}. A release can break the API, and lists every break (<a href="https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/migrating-to-0.2.md">from 0.1 to 0.2</a>).</dd></div>
                 <div><dt>People</dt><dd>Leon Mamić owns the project, and Damjan Pavličević is a second maintainer. Much of the code is written by AI coding agents, and every change passes the same checks before it is merged.</dd></div>
                 <div><dt>Tested on</dt><dd>macOS, with <a href="/guide/check-results/macos.html">the whole list of checks recorded</a>. Windows, for the benchmarks and rendering. The web, in Chromium, Firefox and WebKit. Linux is next (<a href={`${gh}/issues/500`}>issue 500</a>).</dd></div>
               </dl>
