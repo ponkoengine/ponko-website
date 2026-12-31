@@ -2119,8 +2119,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
   }
   .install code {
     min-width: 0;
-    overflow-x: auto;
-    white-space: nowrap;
+    text-wrap: balance;
   }
   .panel pre {
     font-size: 12px;

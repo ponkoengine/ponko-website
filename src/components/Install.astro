@@ -1,10 +1,10 @@
 ---
-// The command that installs the current release, with a button that copies it.
+// The command that starts a game with the current release, with a button that copies it.
 import { release } from '../site';
 ---
 <div class="install">
-  <code><span class="prompt" aria-hidden="true">$</span> {release.install}</code>
-  <button class="copy" type="button" data-copy={release.install} aria-label={`Copy the command ${release.install}`}>Copy</button>
+  <code><span class="prompt" aria-hidden="true">$</span> {release.start}</code>
+  <button class="copy" type="button" data-copy={release.start} aria-label={`Copy the command ${release.start}`}>Copy</button>
 </div>
 
 <script>
