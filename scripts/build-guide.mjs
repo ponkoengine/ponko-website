@@ -86,7 +86,7 @@ try {
   await chmod(bin, 0o755);
 }
 // The book's preprocessors run as `python3`. The guide-note one, which puts
-// "Which version?" under every chapter title, needs Python 3.11 (`tomllib`)
+// "Which version?" under every chapter title but the front page's, needs Python 3.11 (`tomllib`)
 // and is optional in book.toml, so an older python3 would quietly drop the
 // note. Find a new enough Python and put it first on mdBook's PATH as
 // `python3`; stop the build when there is none.
@@ -103,38 +103,24 @@ await rm(pythonDir, { recursive: true, force: true });
 await mkdir(pythonDir, { recursive: true });
 await symlink(pythonPath, resolve(pythonDir, "python3"));
 console.log(`Guide preprocessors use Python ${python.version} (${pythonPath})`);
-// Legacy Pages demos were retired. Keep this deployment honest about availability.
-const webChapter = resolve(source, "book/src/web.md");
-const originalWebChapter = await readFile(webChapter, "utf8");
-await writeFile(
-  webChapter,
-  originalWebChapter.replace(
-    /The same game code[\s\S]*?(?=## Building your game)/,
-    "The engine includes browser-build tooling. Hosted playable demos are not yet deployed on ponko.dev. Build the public [battle](https://github.com/ponkoengine/ponko/blob/main/examples/battle.rs), [flow](https://github.com/ponkoengine/ponko/blob/main/examples/flow.rs), and [ants](https://github.com/ponkoengine/ponko/blob/main/examples/ants.rs) examples locally using the instructions below.\n\n",
-  ),
-);
-try {
-  execFileSync(
-    bin,
-    ["build", resolve(source, "book"), "-d", resolve("dist/guide")],
-    {
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        PATH: `${pythonDir}${delimiter}${process.env.PATH ?? ""}`,
-        MDBOOK_OUTPUT__HTML__SITE_URL: "/guide/",
-        // Paper by default, like the site, whatever the system prefers. The
-        // guide's own theme button still offers the dark ones.
-        MDBOOK_OUTPUT__HTML__DEFAULT_THEME: "light",
-        MDBOOK_OUTPUT__HTML__PREFERRED_DARK_THEME: "light",
-      },
+execFileSync(
+  bin,
+  ["build", resolve(source, "book"), "-d", resolve("dist/guide")],
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      PATH: `${pythonDir}${delimiter}${process.env.PATH ?? ""}`,
+      MDBOOK_OUTPUT__HTML__SITE_URL: "/guide/",
+      // Paper by default, like the site, whatever the system prefers. The
+      // guide's own theme button still offers the dark ones.
+      MDBOOK_OUTPUT__HTML__DEFAULT_THEME: "light",
+      MDBOOK_OUTPUT__HTML__PREFERRED_DARK_THEME: "light",
     },
-  );
-} finally {
-  await writeFile(webChapter, originalWebChapter);
-}
+  },
+);
 // The note is the guide's only statement of which release it documents.
-if (!(await readFile("dist/guide/index.html", "utf8")).includes("Which version?"))
+if (!(await readFile("dist/guide/getting-started.html", "utf8")).includes("Which version?"))
   throw new Error(
     "The guide was built without its version note: see the guide-note error above",
   );

@@ -1357,6 +1357,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .status a,
 .fine a:not(.arrow),
 .facts a,
+.closing p a,
 .row .body > p a:not(.arrow),
 .page a:not(.arrow, .pill, .card, .play, .run) {
   color: var(--ink);
@@ -1367,6 +1368,7 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .status a:hover,
 .fine a:not(.arrow):hover,
 .facts a:hover,
+.closing p a:hover,
 .row .body > p a:not(.arrow):hover,
 .page a:not(.arrow, .pill, .card, .play, .run):hover {
   text-decoration-color: var(--accent);
@@ -1944,6 +1946,9 @@ a[href^="http"]:not(.links a, .card, .play)::after,
 .closing p {
   margin: 18px 0 0;
   color: var(--muted);
+}
+.closing p + p {
+  margin-top: 6px;
 }
 .closing .actions {
   justify-content: center;
