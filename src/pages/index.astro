@@ -610,9 +610,9 @@ const crabRects = crab
             </div>
             <div class="body">
               <dl class="facts">
-                <div><dt>Version</dt><dd>{release.version}, released {released}. Until 0.2.0 is out, <code>cargo add ponko</code> without a version installs {release.stable}. A release can break the API, and lists every break (<a href="https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/migrating-to-0.2.md">from 0.1 to 0.2</a>).</dd></div>
-                <div><dt>People</dt><dd>Leon Mamić owns the project, and Damjan Pavličević is a second maintainer. Much of the code is written by AI coding agents, and every change passes the same checks before it is merged.</dd></div>
-                <div><dt>Tested on</dt><dd>macOS, with <a href="/guide/check-results/macos.html">the whole list of checks recorded</a>. Windows, for the benchmarks and rendering. The web, in Chromium, Firefox and WebKit. Linux is next (<a href={`${gh}/issues/500`}>issue 500</a>).</dd></div>
+                <div><dt>Version</dt><dd>{release.version}, released {released}. A release can break the API, and lists every break (<a href="https://github.com/ponkoengine/ponko/blob/v0.2.0/book/src/migrating-to-0.2.md">from 0.1 to 0.2</a>).</dd></div>
+                <div><dt>People</dt><dd>Leon Mamić owns the project, and Damjan Pavličević is a second maintainer. Much of the code is written by AI coding agents, under the same rules as everybody's. There is no CI: the checks run on the maintainers' machines.</dd></div>
+                <div><dt>Tested on</dt><dd>macOS, with <a href="/guide/check-results/macos.html">the whole list of checks recorded</a>. Windows, for the benchmarks and rendering. The web, in Chromium, Firefox and WebKit. Linux, in <a href="/guide/check-results/linux.html">a container with software drivers</a>; a real desktop is next (<a href={`${gh}/issues/500`}>issue 500</a>).</dd></div>
               </dl>
             </div>
           </div>
@@ -646,7 +646,7 @@ const crabRects = crab
       <section class="closing" id="go" aria-labelledby="go-title">
         <div class="wrap">
           <h2 id="go-title">Try it.</h2>
-          <p>The guide takes you from an empty folder to a sprite that moves.</p>
+          <p>Two commands make a project with a small game in it. <code>cargo run</code> in its folder starts it, and the guide goes on from there.</p>
           <div class="actions">
             <a class="pill" href="/guide/getting-started.html">Get started</a>
             <a class="pill ghost" href="/learn/">Everything to learn from</a>

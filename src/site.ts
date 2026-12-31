@@ -20,6 +20,8 @@ export const release = {
   stable: '0.2.0',
   /** The command that installs the version above. */
   install: 'cargo add ponko',
+  /** The shortest way to a running game: the tool, and a project made with it. */
+  start: 'cargo install ponko_cli && ponko new my_game',
 };
 
 /** The header's links, also used by the footer and the phone menu. */
